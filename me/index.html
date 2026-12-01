@@ -1,19 +1,21 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="robots" content="noindex">
-  <title>Sign-in moved</title>
-  <meta http-equiv="refresh" content="0; url=/dashboard/login.html">
-  <script>
-    // This sign-in page is retired (2026-10-01): each app has its own login page now. Old links
-    // carry ?return=<path>; it is passed on, and login.html follows only a path on this site.
-    location.replace('/dashboard/login.html' + location.search);
-  </script>
-  <style>body { background: #06060e; color: #e6e9f5; font-family: system-ui, sans-serif; padding: 2rem 1rem; } a { color: #5ad1ff; }</style>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Sign in</title>
+<script>
+  // Sign-in is one page for the whole site (/login/). A gate sends ?return=<path>: pass it on as next=,
+  // and /login/ checks it stays on this site. A visit without one is an app's "Sign out of all apps":
+  // end the site session too, or the gate cookie would keep every page open after the sign-out.
+  (function () {
+    var back = new URLSearchParams(location.search).get('return');
+    if (back) return location.replace('/login/?next=' + encodeURIComponent(back));
+    localStorage.removeItem('pocketbase_auth');
+    var go = function () { location.replace('/login/'); };
+    fetch('/pb/api/ivfa/signout', { method: 'POST', credentials: 'same-origin' }).then(go, go);
+  })();
+</script>
 </head>
-<body>
-  <p>Sign-in has moved to <a href="/dashboard/login.html">the Dashboard</a>.</p>
-</body>
+<body><p><a href="/login/">Sign in</a></p></body>
 </html>
