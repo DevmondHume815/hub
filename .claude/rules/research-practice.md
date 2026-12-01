@@ -3,7 +3,8 @@
 Canonical source. Do not edit copies; edit here.
 Registered into every project on a machine via a symlink at `~/.claude/rules/research-practice.md`.
 
-Companion to `working-method.md`, which covers how to work. This covers how to know. Both were
+Companion to `working-method.md`, which covers how to work, and to `plain-english.md`,
+`interface-practice.md` and `owner-study.md`. This covers how to know. Both were
 extracted from real failures — every rule below names the case that forced it, because a rule whose
 reasoning you cannot reach is one that gets ignored. Built on a psychology knowledge base;
 **re-verified on an unrelated subject** (Claude Code tooling) and it transferred unchanged.
@@ -12,7 +13,8 @@ Full detail, with worked cases: `Study Helper/method/research/METHOD.md` (what a
 and `RESEARCH_PROCESS.md` (how to run the process). Read those before doing research work; this file
 is the part worth carrying into every session.
 
-**To actually run the gate on one claim, use `/verify-claim`** — it returns
+**To run research, use `/research`** (the whole process: look up, gather, script checks, peer and adversarial
+review, record). Its gate checks one claim; it returns
 `VERIFIED` / `UNCHECKED` / `BROKEN` with the fetch, the matched quote, and the retraction status.
 Reading this file makes you careful; the skill makes you check.
 
@@ -130,6 +132,40 @@ Periodically **enumerate the authoritative surface** and diff it against what yo
 inward: enumerate your own available tools before declaring work blocked. Nine items were reported
 as needing a human because `curl` was refused; the browser had been in the session the whole time
 and all nine resolved in minutes. **"Blocked" is a claim.**
+
+## Research briefs — keeping and using them (brief value test 2026-11-16; Library audit 2026-11-18)
+
+Measured, not assumed: a brief carried 84% of the key facts against 45% for live web research, and its
+card 82% at a third of the cost (`Co-Work_Main/docs/research/brief-value-test/RESULTS.md`). The
+procedure is `Co-Work_Main/Library/README.md` "The loop"; why each step exists is `Library/DESIGN.md`.
+
+- **Look first: `python3 ~/Documents/Co-Work_Main/Library/find.py "<question>"`** (step 1 of `/research`). Read
+  the card; open the brief only when the card does not answer. Web-search only what is newer than it.
+- **Hand the card itself to whoever does the work.** Searching again answered no better at 14 times the cost.
+- **Extend before writing.** A new brief needs `CHECKED FIRST` and `WHY NEW` (`Library/brief_guard.py`
+  refuses one without them) and follows `Library/TEMPLATE.md`: one claim per line, one source per
+  claim, the exact quote for every VERIFIED web claim, a status on every line.
+- **Verdicts go on the claim lines.** Reviewers write verdict files and `Library/apply_review.py` puts them on the
+  claims; it refuses when a claim has no verdict or two reviewers disagree (2026-11-25). In the 2026-11-18
+  re-check of 40 claims, reviewed briefs scored no better than unreviewed ones (12 of 20 vs 17 of 20 VERIFIED), because review fixes sat in a
+  note while the body and card kept the broken claim.
+- **Script the quote check; spend agent turns on judgment.** `python3 Library/check_quotes.py <brief>`
+  fetches each source once and matches every VERIFIED quote: plain pages, JavaScript pages through headless
+  Chrome, YouTube captions and upload lists, PubMed abstracts. On the PS1 brief it matched 250 of 288 in
+  about a minute with no model tokens; a copy with one quoted word changed came back MISS. Text it could
+  only partly read (a rendered page, captions, an abstract) gives UNCHECKED, never MISS. It also looks each
+  source up for retractions and corrections. Run it before the adversarial
+  review and give the reviewer its MISS and UNCHECKED lines. The reviewer still judges every claim against its
+  quote and opens the source when the claim says more than the quote. Why: every agent turn re-sends the whole
+  context (2026-11-23, 201 subagent runs: median 81 turns, 82k rising to 160k tokens), so one fetch and grep
+  per claim was the main research cost. For the same reason, an agent batches its fetches and greps into one command.
+- **Commit a brief alone, before the decision it informs; grep the project's specs for lines it
+  contradicts.** The test lost 5 of 12 candidate questions to briefs committed with their decision.
+- **Cite by filename plus claim id** (`73-hit-stop-by-size-the-numbers-games-ship.md#C4`). Short forms
+  hid real use: three counters reported 43%, 97% and 82%.
+- **A project that decides against a brief marks it** (STATUS line, or a `> Superseded in` line on old
+  briefs). Both brief-fed answers to one test question kept a floor the project had dropped, and scored
+  below no knowledge at all.
 
 ## Teaching a correction without planting the misconception
 

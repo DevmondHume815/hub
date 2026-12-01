@@ -2,632 +2,69 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://esm.sh; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://chportfolio.us; connect-src 'self' https://chportfolio.us; base-uri 'self'; object-src 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://chportfolio.us; base-uri 'self'; object-src 'none';">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>AI Hub — Claude Code Reference</title>
+  <title>AI Hub</title>
   <style>
     :root {
-      --bg: #ffffff;
-      --surface: #f8f9fa;
-      --surface2: #f1f3f5;
-      --border: #e5e7eb;
-      --text: #111827;
-      --muted: #6b7280;
-      --purple: #7c3aed;
-      --purple-dark: #5b21b6;
-      --purple-light: #ede9fe;
-      --purple-mid: #c4b5fd;
-      --green: #059669;
-      --code-bg: #f3f4f6;
-      --sidebar-w: 240px;
-    }
-
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      font-size: 16px;
-      line-height: 1.65;
-    }
-
-    /* ── Sidebar ── */
-    .sidebar {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: var(--sidebar-w);
-      height: 100vh;
-      background: #1e1b4b;
-      overflow-y: auto;
-      z-index: 100;
-      padding: 0 0 32px;
-    }
-
-    .sidebar-brand {
-      padding: 24px 20px 20px;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-      margin-bottom: 12px;
-    }
-
-    .sidebar-brand h1 {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: #fff;
-      letter-spacing: 0.02em;
-    }
-
-    .sidebar-brand p {
-      font-size: 0.72rem;
-      color: rgba(255,255,255,0.38);
-      margin-top: 3px;
-      letter-spacing: 0.01em;
-    }
-
-    .nav-toggle {
-      display: none;
-      background: rgba(255,255,255,0.08);
-      border: 1px solid rgba(255,255,255,0.14);
-      color: #fff;
-      font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 600;
-      padding: 8px 14px;
-      margin: 0 16px 0 0;
-      border-radius: 7px;
-      cursor: pointer;
-    }
-
-    .nav-group {
-      margin-top: 16px;
-    }
-
-    .nav-group-label {
-      padding: 0 20px 4px;
-      font-size: 0.65rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: rgba(255,255,255,0.28);
-    }
-
-    .nav-link {
-      display: block;
-      padding: 7px 20px;
-      font-size: 0.85rem;
-      color: rgba(255,255,255,0.62);
-      text-decoration: none;
-      transition: color 0.12s, background 0.12s;
-      border-right: 2px solid transparent;
-    }
-
-    .nav-link:hover {
-      color: #fff;
-      background: rgba(255,255,255,0.05);
-    }
-
-    .nav-link.active {
-      color: #c4b5fd;
-      background: rgba(167,139,250,0.12);
-      border-right-color: #7c3aed;
-    }
-
-    /* Link to the sibling page. Visually separated from the in-page anchors above,
-       because it navigates away — the old version looked like another section. */
-    .nav-cross {
-      display: block;
-      margin: 20px 20px 0;
-      padding-top: 16px;
-      border-top: 1px solid rgba(255,255,255,0.08);
-      font-size: 0.83rem;
-      color: rgba(255,255,255,0.62);
-      text-decoration: none;
-    }
-    .nav-cross:hover { color: #fff; text-decoration: none; }
-    .nav-cross span {
-      display: block;
-      font-size: 0.7rem;
-      color: rgba(255,255,255,0.3);
-      margin-top: 2px;
-    }
-
-    /* ── Main ── */
-    .main {
-      margin-left: var(--sidebar-w);
-      padding: 52px 64px 80px;
-      max-width: calc(var(--sidebar-w) + 840px);
-    }
-
-    /* ── Sections ── */
-    .doc-section {
-      margin-bottom: 72px;
-      padding-bottom: 72px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .doc-section:last-of-type {
-      border-bottom: none;
-      margin-bottom: 0;
-    }
-
-    .section-title {
-      font-size: 1.8rem;
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 8px;
-      scroll-margin-top: 28px;
-    }
-
-    .section-lead {
-      font-size: 1rem;
-      color: var(--muted);
-      margin-bottom: 32px;
-      line-height: 1.6;
-    }
-
-    h3 {
-      font-size: 1.05rem;
-      font-weight: 600;
-      color: var(--text);
-      margin: 32px 0 12px;
-    }
-
-    p { margin-bottom: 14px; color: var(--text); }
-
-    ul, ol {
-      margin: 0 0 16px 22px;
-      color: var(--muted);
-      font-size: 0.925rem;
-      line-height: 1.8;
-    }
-
-    li { margin-bottom: 2px; }
-
-    a { color: var(--purple); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-
-    code {
-      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-      font-size: 0.875em;
-      background: var(--code-bg);
-      color: var(--purple);
-      padding: 1px 5px;
-      border-radius: 4px;
-      border: 1px solid var(--border);
-    }
-
-    /* ── Steps ── */
-    .steps { display: flex; flex-direction: column; gap: 20px; }
-
-    .step { display: flex; gap: 18px; align-items: flex-start; }
-
-    .step-num {
-      width: 34px;
-      height: 34px;
-      background: var(--purple);
-      color: #fff;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.8rem;
-      font-weight: 700;
-      flex-shrink: 0;
-      margin-top: 2px;
-    }
-
-    .step-body { flex: 1; min-width: 0; }
-
-    .step-title {
-      font-weight: 600;
-      color: var(--text);
-      margin-bottom: 4px;
-      font-size: 0.975rem;
-    }
-
-    .step-desc {
-      font-size: 0.875rem;
-      color: var(--muted);
-      line-height: 1.55;
-    }
-
-    /* ── Skill cards ── */
-    .skills-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 14px;
-    }
-
-    .skill-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 20px;
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-
-    .skill-card:hover {
-      border-color: var(--purple-mid);
-      box-shadow: 0 2px 14px rgba(124,58,237,0.07);
-    }
-
-    .skill-card.suite { grid-column: 1 / -1; }
-
-    .skill-name {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 8px;
-    }
-
-    .skill-trigger {
-      display: inline-block;
-      background: var(--purple-light);
-      color: var(--purple);
-      font-family: monospace;
-      font-size: 0.82rem;
-      padding: 3px 9px;
-      border-radius: 5px;
-      margin-bottom: 12px;
-      border: 1px solid rgba(124,58,237,0.15);
-    }
-
-    .skill-desc {
-      font-size: 0.85rem;
-      color: var(--muted);
-      line-height: 1.5;
-      margin-bottom: 14px;
-    }
-
-    .suite-commands {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px 24px;
-      margin-top: 16px;
-    }
-
-    .suite-cmd {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .suite-cmd .skill-trigger {
-      flex-shrink: 0;
-      min-width: 10.5rem;
-      margin-bottom: 0;
-    }
-
-    .suite-cmd-desc {
-      font-size: 0.8rem;
-      color: var(--muted);
-      flex: 1;
-    }
-
-    /* ── Template cards ── */
-    .templates-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-      gap: 14px;
-    }
-
-    .template-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 20px;
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-
-    .template-card:hover {
-      border-color: var(--purple-mid);
-      box-shadow: 0 2px 14px rgba(124,58,237,0.07);
-    }
-
-    .template-name {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 6px;
-    }
-
-    .template-tags {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-bottom: 18px;
-      line-height: 1.55;
-    }
-
-    /* ── Code blocks ── */
-    .code-block {
-      background: var(--code-bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 14px 18px;
-      font-family: "SFMono-Regular", Consolas, monospace;
-      font-size: 0.875rem;
-      color: #374151;
-      margin: 12px 0;
-      overflow-x: auto;
-      white-space: pre;
-    }
-
-    .code-block.shell { position: relative; }
-    .code-block.shell::before { content: '$ '; color: var(--muted); }
-
-    /* ── Callout ── */
-    .callout {
-      background: var(--purple-light);
-      border: 1px solid var(--purple-mid);
-      border-radius: 10px;
-      padding: 18px 22px;
-      margin-bottom: 28px;
-    }
-
-    .callout-label {
-      font-size: 0.68rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--purple);
-      margin-bottom: 8px;
-    }
-
-    .callout p {
-      font-size: 0.875rem;
-      color: #5b21b6;
-      margin-bottom: 0;
-    }
-
-    .callout p + p { margin-top: 10px; }
-
-    .callout .code-block {
-      background: rgba(255,255,255,0.7);
-      border-color: var(--purple-mid);
-      margin: 10px 0 0;
-    }
-
-    .callout .note {
-      font-size: 0.8rem;
-      color: var(--purple);
-      margin-top: 10px;
-      margin-bottom: 0;
-    }
-
-    .callout.warn {
-      background: #fef3c7;
-      border-color: #fcd34d;
-    }
-    .callout.warn .callout-label { color: #92400e; }
-    .callout.warn p { color: #78350f; }
-    .callout.warn .note { color: #92400e; }
-    .callout.warn .code-block { background: rgba(255,255,255,0.75); border-color: #fcd34d; }
-
-    /* ── Buttons ── */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-family: system-ui, sans-serif;
-      font-size: 0.875rem;
-      font-weight: 500;
-      padding: 8px 16px;
-      border-radius: 7px;
-      border: 1px solid;
-      cursor: pointer;
-      text-decoration: none;
-      transition: all 0.14s;
-      white-space: nowrap;
-      background: transparent;
-    }
-
-    .btn-primary {
-      background: var(--purple);
-      color: #fff;
-      border-color: var(--purple);
-    }
-
-    .btn-primary:hover {
-      background: var(--purple-dark);
-      border-color: var(--purple-dark);
-    }
-
-    .btn-outline {
-      color: var(--purple);
-      border-color: var(--purple-mid);
-      background: transparent;
-    }
-
-    .btn-outline:hover {
-      background: var(--purple-light);
-    }
-
-    .btn-sm {
-      font-size: 0.8rem;
-      padding: 5px 11px;
-    }
-
-    .btn.copied {
-      background: #d1fae5 !important;
-      color: var(--green) !important;
-      border-color: #a7f3d0 !important;
-    }
-
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    /* ── Tables ── */
-    .table-wrap {
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      margin-bottom: 28px;
-      max-width: 100%;
-    }
-
-    .files-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.9rem;
-    }
-
-    .table-wrap .files-table { min-width: 520px; }
-
-    .files-table th {
-      text-align: left;
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      padding: 8px 14px;
-      border-bottom: 2px solid var(--border);
-    }
-
-    .files-table td {
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
-    }
-
-    .files-table tr:last-child td { border-bottom: none; }
-
-    .files-table td:first-child {
-      font-family: monospace;
-      font-size: 0.85rem;
-      color: var(--purple);
-      white-space: nowrap;
-    }
-
-    .files-table td:nth-child(2) {
-      color: var(--muted);
-      font-size: 0.875rem;
-    }
-
-    .files-table.prose td:first-child { white-space: normal; }
-
-    /* ── Install tabs ── */
-    .install-tabs {
-      display: flex;
-      gap: 0;
-      margin: 10px 0 0;
-      border-bottom: 1px solid var(--border);
-      flex-wrap: wrap;
-    }
-    .install-tab {
-      background: none;
-      border: none;
-      border-bottom: 2px solid transparent;
-      padding: 6px 18px;
-      font-size: 0.84rem;
-      font-weight: 500;
-      color: var(--muted);
-      cursor: pointer;
-      margin-bottom: -1px;
-      transition: color 0.12s, border-color 0.12s;
-    }
-    .install-tab:hover { color: var(--text); }
-    .install-tab.active { color: var(--purple); border-bottom-color: var(--purple); }
-    .install-panel { display: none; padding: 14px 0 2px; }
-    .install-panel.active { display: block; }
-    .install-panel p { margin-bottom: 8px; }
-    .install-panel p:last-child { margin-bottom: 0; }
-    .step-note {
-      margin-top: 10px;
-      padding: 8px 12px;
-      background: var(--purple-light);
-      border-left: 3px solid var(--purple-mid);
-      border-radius: 4px;
-      font-size: 0.82rem;
-      color: var(--purple-dark);
-    }
-
-    /* ── Footer ── */
-    footer {
-      text-align: center;
-      padding: 28px 0 0;
-      font-size: 0.8rem;
-      color: var(--muted);
-      border-top: 1px solid var(--border);
-      margin-top: 64px;
-    }
-
-    /* ── Advanced / collapsible bash detail ── */
-    details.advanced { margin: 10px 0 0; }
-    details.advanced summary {
-      font-size: 0.78rem;
-      color: var(--muted);
-      cursor: pointer;
-      user-select: none;
-      list-style: none;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    details.advanced summary::-webkit-details-marker { display: none; }
-    details.advanced summary::before { content: '›'; font-size: 1rem; transition: transform 0.15s; }
-    details[open].advanced summary::before { transform: rotate(90deg); }
-    details.advanced summary:hover { color: var(--text); }
-    details.advanced .code-block { margin-top: 8px; }
-
-    /* ── Responsive ── */
-    @media (max-width: 900px) {
-      .sidebar {
-        position: static;
-        width: 100%;
-        height: auto;
-        overflow-y: visible;
-        padding: 0;
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
+      --bg: #ffffff; --surface: #f6f7f9; --border: #e3e5e9; --text: #15171c; --muted: #5b6270;
+      --accent: #6d28d9; --accent-soft: #efe9fc; --warn: #9a3412; --code-bg: #eef0f3;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #121317; --surface: #1a1c22; --border: #2b2e36; --text: #e8e9ec; --muted: #a2a7b3;
+        --accent: #b79cf5; --accent-soft: #2a2340; --warn: #fdba74; --code-bg: #23262e;
       }
-
-      .sidebar-brand {
-        padding: 14px 20px;
-        border-bottom: none;
-        margin-bottom: 0;
-        flex: 1 1 auto;
-      }
-
-      .nav-toggle { display: inline-flex; }
-
-      .nav-groups {
-        display: none;
-        flex: 1 1 100%;
-        border-top: 1px solid rgba(255,255,255,0.08);
-        max-height: 65vh;
-        overflow-y: auto;
-        padding-bottom: 12px;
-      }
-
-      .sidebar.nav-open .nav-groups { display: block; }
-
-      .nav-group { margin-top: 10px; }
-      .nav-group-label { padding: 0 20px 2px; }
-
-      .nav-link {
-        padding: 8px 20px;
-        border-right: none;
-        border-left: 2px solid transparent;
-      }
-
-      .nav-link.active { border-left-color: #7c3aed; border-right-color: transparent; }
-
-      .main { margin-left: 0; padding: 32px 24px 60px; max-width: 100%; }
-      .suite-commands { grid-template-columns: 1fr; }
-      .skill-card.suite { grid-column: auto; }
-      .suite-cmd .skill-trigger { min-width: 0; }
     }
-
-    @media (max-width: 600px) {
-      .main { padding: 24px 16px 48px; }
-      .section-title { font-size: 1.4rem; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text);
+      font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    header.top { max-width: 920px; margin: 0 auto; padding: 2.5rem 16px 1rem; }
+    header.top h1 { margin: 0 0 .25rem; font-size: 1.9rem; letter-spacing: -.01em; }
+    header.top p { margin: 0; color: var(--muted); max-width: 62ch; }
+    nav.toc { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--border); }
+    nav.toc ul { max-width: 920px; margin: 0 auto; padding: 0 16px; list-style: none; display: flex; gap: .25rem;
+      overflow-x: auto; scrollbar-width: none; }
+    nav.toc a { display: block; padding: .7rem .6rem; min-height: 44px; color: var(--muted); text-decoration: none;
+      white-space: nowrap; font-size: .92rem; }
+    nav.toc a:hover, nav.toc a:focus-visible { color: var(--accent); }
+    main { max-width: 920px; margin: 0 auto; padding: 0 16px 4rem; }
+    section { padding-top: 2.25rem; scroll-margin-top: 3rem; }
+    h2 { font-size: 1.35rem; margin: 0 0 .2rem; }
+    h3 { font-size: 1.02rem; margin: 1.6rem 0 .4rem; }
+    .src { margin: 0 0 1rem; font-size: .82rem; color: var(--muted); }
+    .gen { display: inline-block; margin-left: .35rem; padding: 0 .4rem; border-radius: 4px; font-size: .72rem;
+      font-weight: 600; background: var(--accent-soft); color: var(--accent); vertical-align: middle; }
+    p, li { max-width: 72ch; }
+    ul.rules { padding-left: 1.1rem; }
+    ul.rules li { margin: .45rem 0; }
+    ul.rules li b { color: var(--text); }
+    .why { color: var(--muted); }
+    code { font: .86em ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--code-bg);
+      padding: .08em .35em; border-radius: 4px; overflow-wrap: anywhere; }
+    a { color: var(--accent); }
+    .tbl { overflow-x: auto; margin: .5rem 0 1rem; border: 1px solid var(--border); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th, td { text-align: left; vertical-align: top; padding: .5rem .7rem; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface); font-weight: 600; white-space: nowrap; }
+    tr:last-child td { border-bottom: 0; }
+    td small { color: var(--muted); }
+    td > code:only-child { white-space: nowrap; overflow-wrap: normal; }
+    @media (max-width: 640px) {
+      nav.toc ul { -webkit-mask-image: linear-gradient(to right, #000 80%, transparent);
+        mask-image: linear-gradient(to right, #000 80%, transparent); }
+      thead { display: none; }
+      tr { display: block; padding: .55rem .75rem; border-bottom: 1px solid var(--border); }
+      tr:last-child { border-bottom: 0; }
+      td { display: block; padding: .1rem 0; border: 0; }
+      td:first-child { font-weight: 600; }
+      td:empty { display: none; }
+      td[data-label]:not(:first-child)::before { content: attr(data-label) ": "; color: var(--muted); font-size: .8rem; }
     }
+    .unv { color: var(--warn); font-size: .85em; }
+    footer { max-width: 920px; margin: 0 auto; padding: 1.5rem 16px 3rem; color: var(--muted); font-size: .82rem;
+      border-top: 1px solid var(--border); }
   </style>
 </head>
 <body>
@@ -699,1187 +136,268 @@
     })();
   </script>
 
-  <!-- SIDEBAR -->
-  <nav class="sidebar" id="sidebar">
-    <div class="sidebar-brand">
-      <h1>AI Hub</h1>
-      <p>A generic Claude Code guide</p>
-    </div>
-    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navGroups">Menu</button>
+  <header class="top">
+    <h1>AI Hub</h1>
+    <p>How we work with Claude: the method, the setup, what it costs, and where the research lives. Tables marked
+      <span class="gen">live</span> are rebuilt from the real config by a script; every prose section names the
+      source it was checked against and when.</p>
+  </header>
 
-    <div class="nav-groups" id="navGroups">
-      <div class="nav-group">
-        <div class="nav-group-label">Start</div>
-        <a href="#introduction" class="nav-link active">Introduction</a>
-        <a href="#quickstart" class="nav-link">Quick Start</a>
-        <a href="#install" class="nav-link">1 · Install Claude Code</a>
-      </div>
-
-      <div class="nav-group">
-        <div class="nav-group-label">Safety &amp; Context</div>
-        <a href="#permissions" class="nav-link">2 · Permission Modes</a>
-        <a href="#claude-md" class="nav-link">3 · CLAUDE.md</a>
-        <a href="#context" class="nav-link">4 · Context Management</a>
-      </div>
-
-      <div class="nav-group">
-        <div class="nav-group-label">Extending</div>
-        <a href="#skills" class="nav-link">5 · Skills</a>
-        <a href="#write-skill" class="nav-link">Write Your Own Skill</a>
-        <a href="#subagents" class="nav-link">6 · Subagents</a>
-        <a href="#hooks" class="nav-link">7 · Hooks</a>
-        <a href="#output-styles" class="nav-link">Output Styles</a>
-        <a href="#mcp-plugins" class="nav-link">8 · MCP &amp; Plugins</a>
-      </div>
-
-      <div class="nav-group">
-        <div class="nav-group-label">Quality &amp; Cost</div>
-        <a href="#review-skills" class="nav-link">9 · Built-in Review</a>
-        <a href="#efficiency" class="nav-link">10 · Efficiency</a>
-      </div>
-
-      <div class="nav-group">
-        <div class="nav-group-label">Reference</div>
-        <a href="#templates" class="nav-link">Templates</a>
-        <a href="#files" class="nav-link">All Files</a>
-      </div>
-
-      <a href="workflow/" class="nav-cross">Operator runbook →<span>one setup, not a standard</span></a>
-    </div>
+  <nav class="toc" aria-label="Sections">
+    <ul>
+      <li><a href="#method">Method</a></li>
+      <li><a href="#models">Models &amp; effort</a></li>
+      <li><a href="#cost">Context &amp; cost</a></li>
+      <li><a href="#tools">Tools</a></li>
+      <li><a href="#research">Research</a></li>
+      <li><a href="#shipping">Shipping &amp; safety</a></li>
+      <li><a href="#templates">Templates</a></li>
+    </ul>
   </nav>
 
-  <!-- MAIN -->
-  <main class="main">
-
-    <!-- INTRODUCTION -->
-    <section class="doc-section" id="introduction">
-      <h2 class="section-title">Introduction</h2>
-      <p class="section-lead">How Claude Code works — permissions, context, skills, subagents, hooks — plus templates you can download and use in any project.</p>
-      <p>Claude Code is Anthropic's coding agent for Claude. It reads your project files, runs commands, and edits code directly. Three interfaces, all equivalent: a <strong>VS Code / JetBrains extension</strong>, a <strong>terminal CLI</strong>, and a <strong>desktop app</strong>. Skills, <code>CLAUDE.md</code>, hooks, and <code>~/.claude/</code> config behave the same on all three.</p>
-      <p>This guide is written for someone who has just installed it and wants their first week to be safe and cheap. Sections are ordered by what bites first: permissions before skills, context before agents.</p>
-      <p>Everything here is meant to be true for anyone. The parts that are specific to one person's habits live separately, under <a href="#workflow">One Operator's Workflow</a>, and are labelled as such.</p>
-      <div class="callout">
-        <div class="callout-label">Conventions</div>
-        <p>Commands written as <code>/name</code> are typed into a Claude Code session. Commands in a <code>$</code> block are typed into your shell. Anything described as an opinion is marked as one; everything else is checked against the official documentation.</p>
-      </div>
-    </section>
-
-    <!-- QUICK START -->
-    <section class="doc-section" id="quickstart">
-      <h2 class="section-title">Quick Start</h2>
-      <p class="section-lead">Six steps from nothing to a configured session. Steps 4 and 5 are optional.</p>
-      <div class="steps">
-
-        <div class="step">
-          <div class="step-num">1</div>
-          <div class="step-body">
-            <div class="step-title">Install Claude Code</div>
-            <div class="step-desc">Extension, CLI, or desktop app — see <a href="#install">Install Claude Code</a> for each path.</div>
-          </div>
-        </div>
-
-        <div class="step">
-          <div class="step-num">2</div>
-          <div class="step-body">
-            <div class="step-title">Start in plan mode</div>
-            <div class="step-desc">Type <code>/plan</code>, or press <code>Shift+Tab</code> to cycle modes. Claude reads and reasons but does not edit until you approve. This is the single most useful habit for a new user — see <a href="#permissions">Permission Modes</a>.</div>
-          </div>
-        </div>
-
-        <div class="step">
-          <div class="step-num">3</div>
-          <div class="step-body">
-            <div class="step-title">Generate project context — <code>/init</code></div>
-            <div class="step-desc">Run <code>/init</code> in your project root. It writes a <code>CLAUDE.md</code> describing the codebase. Then trim it — see <a href="#claude-md">CLAUDE.md</a>. Confirm it actually loaded with <code>/context</code>.</div>
-          </div>
-        </div>
-
-        <div class="step">
-          <div class="step-num">4</div>
-          <div class="step-body">
-            <div class="step-title">Optional — install the caveman plugin</div>
-            <div class="step-desc">A terse-output mode that cuts token use substantially. Download the installer, then run it:</div>
-            <div class="btn-row" style="margin: 10px 0;">
-              <a href="files/install-skills.sh" download class="btn btn-primary">↓ Download install-skills.sh</a>
-            </div>
-            <div class="code-block shell">bash install-skills.sh caveman</div>
-            <div class="callout warn" style="margin: 12px 0 0;">
-              <div class="callout-label">Third-party code — read before running</div>
-              <p>Caveman is <strong>not an Anthropic product</strong>. It is a community plugin fetched from <a href="https://github.com/JuliusBrussee/caveman" target="_blank" rel="noopener">github.com/JuliusBrussee/caveman</a>. Installing it adds a marketplace entry and enables the plugin in <code>~/.claude/settings.json</code>; plugin skills and hooks then run inside your session with your privileges.</p>
-              <p>Review the repository before enabling it. To remove it later, use <code>/plugin</code> and uninstall it there.</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="step">
-          <div class="step-num">5</div>
-          <div class="step-body">
-            <div class="step-title">Optional — install this hub's skills</div>
-            <div class="step-desc">The same script, with no argument, installs the caveman plugin plus four skills written for this hub: <code>cavecrew</code>, <code>ship-review</code>, <code>prompt-engineer</code>, <code>persona-builder</code>. It is self-contained — the skill bodies are embedded, no repository clone needed. See <a href="#skills">Skills</a>.</div>
-            <div class="code-block shell">bash install-skills.sh                       # caveman + all four skills
-bash install-skills.sh cavecrew ship-review  # pick individual skills</div>
-          </div>
-        </div>
-
-        <div class="step">
-          <div class="step-num">6</div>
-          <div class="step-body">
-            <div class="step-title">Verify</div>
-            <div class="step-desc"><code>/context</code> shows what actually loaded into the context window — your <code>CLAUDE.md</code>, tools, and MCP definitions. <code>/status</code> shows the model, effort level, and current context usage. <code>/skills</code> lists the skills the session can see. If a skill you installed is missing from that list, its <code>SKILL.md</code> frontmatter is the first thing to check.</div>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- 1 · INSTALL -->
-    <section class="doc-section" id="install">
-      <h2 class="section-title">1 · Install Claude Code</h2>
-      <p class="section-lead">Pick whichever interface you already live in. They share the same config directory, so switching later costs nothing.</p>
-
-      <div class="install-tabs">
-        <button class="install-tab active" data-target="tab-vscode">VS Code</button>
-        <button class="install-tab" data-target="tab-cli">Terminal</button>
-        <button class="install-tab" data-target="tab-desktop">Desktop</button>
-      </div>
-
-      <div class="install-panel active" id="tab-vscode">
-        <p>Open Extensions (<code>⌘⇧X</code> / <code>Ctrl+Shift+X</code>) → search <strong>Claude Code</strong> by Anthropic → Install.</p>
-        <p>Claude Code appears as a panel in the sidebar. Open a project folder and start a session from there. A JetBrains plugin is available through the JetBrains marketplace the same way.</p>
-      </div>
-
-      <div class="install-panel" id="tab-cli">
-        <p>The native installer is the recommended path — it needs no Node.js and updates itself in the background.</p>
-        <p>macOS, Linux, WSL:</p>
-        <div class="code-block shell">curl -fsSL https://claude.ai/install.sh | bash</div>
-        <p>Windows PowerShell:</p>
-        <div class="code-block">irm https://claude.ai/install.ps1 | iex</div>
-        <p>Package managers also work — <code>brew install --cask claude-code</code> on macOS, <code>winget install Anthropic.ClaudeCode</code> on Windows. Neither auto-updates, so you upgrade them yourself.</p>
-        <p>Then, from any project directory:</p>
-        <div class="code-block shell">claude</div>
-        <p>Run <code>/doctor</code> once after installing — it checks the install for common setup problems.</p>
-      </div>
-
-      <div class="install-panel" id="tab-desktop">
-        <p>Download the desktop app from <a href="https://claude.ai/code" target="_blank" rel="noopener">claude.ai/code</a> (macOS, Windows, Linux). It wraps the same agent in a native window.</p>
-        <p>Config, skills, and hooks are shared with the CLI — anything you set up in one is live in the other.</p>
-      </div>
-
-      <p class="step-note">All three read the same <code>~/.claude/</code> directory: <code>settings.json</code>, <code>CLAUDE.md</code>, <code>skills/</code>, <code>agents/</code>, and <code>hooks/</code>.</p>
-    </section>
-
-    <!-- 2 · PERMISSION MODES -->
-    <section class="doc-section" id="permissions">
-      <h2 class="section-title">2 · Permission Modes</h2>
-      <p class="section-lead">Permission mode decides what Claude may do without asking. It is the setting that most determines whether your first week goes well.</p>
-
-      <p>Press <code>Shift+Tab</code> to cycle modes in the session, or type <code>/plan</code> to jump straight to plan mode. The mode is not a security boundary in itself — it is how much you have decided to trust the agent for this particular task.</p>
-
-      <div class="table-wrap">
-        <table class="files-table prose">
-          <thead>
-            <tr><th>Mode</th><th>What it allows</th><th>Use it when</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><code>default</code></td>
-              <td>Prompts the first time each tool is used.</td>
-              <td>You are learning what the agent actually does.</td>
-            </tr>
-            <tr>
-              <td><code>plan</code></td>
-              <td>Reads files and runs read-only commands. Does not edit.</td>
-              <td>Anything non-trivial. Approve the plan, then switch.</td>
-            </tr>
-            <tr>
-              <td><code>acceptEdits</code></td>
-              <td>Auto-accepts file edits and routine filesystem commands inside the working directory.</td>
-              <td>You have approved a plan and want it built without a prompt per file.</td>
-            </tr>
-            <tr>
-              <td><code>auto</code></td>
-              <td>Auto-approves tool calls, with background safety checks that the action matches what you asked for.</td>
-              <td>Steady-state work you are supervising.</td>
-            </tr>
-            <tr>
-              <td><code>dontAsk</code></td>
-              <td>Auto-<em>denies</em> anything not pre-approved by a rule.</td>
-              <td>You want a hard, silent allowlist and no interruptions.</td>
-            </tr>
-            <tr>
-              <td><code>bypassPermissions</code></td>
-              <td>Skips prompts almost entirely.</td>
-              <td>Throwaway sandboxes only — see the warning below.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="callout warn">
-        <div class="callout-label">About bypassPermissions</div>
-        <p>In this mode the agent can delete files, rewrite git history, and run network commands without asking you first. Use it only in a container or a disposable checkout you would not mind losing. If you find yourself reaching for it because prompts are annoying, the right fix is an allowlist or <code>/fewer-permission-prompts</code>, not this.</p>
-      </div>
-
-      <h3>Allowlists — <code>/permissions</code></h3>
-      <p><code>/permissions</code> opens the rules UI. Rules also live in <code>settings.json</code> (global at <code>~/.claude/settings.json</code>, per-project at <code>.claude/settings.json</code>). A rule is <code>Tool(specifier)</code>:</p>
-      <div class="code-block">{
-  "permissions": {
-    "allow": [
-      "Bash(npm run test:*)",
-      "Bash(git status)",
-      "WebFetch(domain:docs.example.com)"
-    ],
-    "deny": [
-      "Bash(git push --force*)"
-    ],
-    "ask": [
-      "Bash(rm *)"
-    ]
-  }
-}</div>
-      <p>Three lists, in order of strength: <code>deny</code> blocks, <code>ask</code> always prompts, <code>allow</code> runs silently. Scope rules as narrowly as you can — <code>Bash(npm run test:*)</code> rather than <code>Bash</code>.</p>
-      <p><code>/fewer-permission-prompts</code> reads back through your own session history, finds the read-only commands you keep approving by hand, and proposes an allowlist for them. It is the cheapest way to stop being interrupted without weakening anything that matters.</p>
-
-      <h3>Sandboxing</h3>
-      <p>Separately from permission modes, Claude Code can run Bash inside an OS sandbox — filesystem writes restricted to the working directory and a session temp dir, network access filtered to an allowlist. Enable it in <code>settings.json</code>:</p>
-      <div class="code-block">{
-  "sandbox": { "enabled": true }
-}</div>
-      <p>It is implemented with Seatbelt on macOS and bubblewrap on Linux and WSL2. Native Windows is not supported. A sandbox and an allowlist solve different problems: the allowlist decides <em>what may be attempted</em>, the sandbox limits <em>how far a mistake can reach</em>. Running both is the sensible default.</p>
-
-      <div class="callout">
-        <div class="callout-label">Cost note</div>
-        <p>Changing permission mode mid-session does <strong>not</strong> invalidate the prompt cache, so switching modes as the task changes is free. Changing model or effort level mid-session is not free — see <a href="#efficiency">Efficiency</a>.</p>
-      </div>
-    </section>
-
-    <!-- 3 · CLAUDE.md -->
-    <section class="doc-section" id="claude-md">
-      <h2 class="section-title">3 · CLAUDE.md</h2>
-      <p class="section-lead">A markdown file that is loaded into every session in that project. It is the cheapest way to stop repeating yourself — and the easiest thing to ruin by writing too much.</p>
-
-      <h3>Where it lives</h3>
-      <ul>
-        <li><code>~/.claude/CLAUDE.md</code> — global. Applies in every project.</li>
-        <li><code>&lt;project&gt;/CLAUDE.md</code> — project rules. More specific, so it wins over global.</li>
-        <li><code>&lt;project&gt;/&lt;subdir&gt;/CLAUDE.md</code> — nested. Loads lazily, the first time a file in that directory is read.</li>
-        <li><code>@path/to/file.md</code> inside any of them — imports another file, so a long reference doc can live outside the always-loaded file.</li>
+  <main>
+    <section id="method">
+      <h2>Method</h2>
+      <p class="src">Checked 2026-11-30 against <code>working-method.md</code> and the global <code>CLAUDE.md</code>.</p>
+      <ul class="rules">
+        <li><b>Predict before you run a check.</b> <span class="why">Match confirms, mismatch is information. The one rule here with a controlled trial behind it (Buçinca, Malaya &amp; Gajos, CSCW 2021).</span></li>
+        <li><b>Mark the guess <code>[unverified]</code>.</b> <span class="why">A confident complete answer is the score-optimal move for a model, so a guess has to be made visible (Kalai et al., arXiv 2509.04664, 2025).</span></li>
+        <li><b>Run something instead of re-reading.</b> <span class="why">Self-correction without outside feedback can make answers worse (Huang et al., ICLR 2024). Never add "double-check your work" to a prompt.</span></li>
+        <li><b>Prove a guard fires.</b> <span class="why">Create the condition it catches and watch it catch it; adopting a checklist and it working are different events (Urbach et al., NEJM 2014).</span></li>
+        <li><b>A noisy guard is worse than none.</b> <span class="why">False alarms get safeguards switched off (Parasuraman &amp; Riley 1997). Reviewers flag only what affects correctness or the stated requirements.</span></li>
+        <li><b>Rules that must hold go in hooks.</b> <span class="why"><code>CLAUDE.md</code> is advisory; a hook runs every time (<code>top-teams-claude-code-2026-11.md#V8</code>).</span></li>
+        <li><b>Show the command and its output.</b> <span class="why">Developers measurably slower with AI believed they were faster (METR 2025).</span></li>
+        <li><b>A guess made twice in the same shape needs a checker.</b> <span class="why"><code>check_docs.py</code> exists because we once documented two slash commands that do not exist.</span></li>
+        <li><b>Attempt first.</b> <span class="why">"I can't" is said only after an attempt failed, with the failure quoted.</span></li>
+        <li><b>Ask before anything destructive or outward-facing.</b> <span class="why">Deletions are moved to the machine's one <code>_TRASH/&lt;date&gt;/</code>, never removed.</span></li>
+        <li><b>Corrected twice on the same thing:</b> <code>/clear</code> and rewrite the prompt. <span class="why">A clean session with a better prompt beats a long one carrying corrections.</span></li>
       </ul>
-      <p>Run <code>/init</code> to generate a first draft from the codebase. <code>/memory</code> opens the memory files for editing.</p>
-
-      <h3>Keep it under about 200 lines</h3>
-      <p>This is the rule that people ignore and then wonder why the agent stopped following instructions. A bloated <code>CLAUDE.md</code> does not make Claude more obedient — it causes Claude to <strong>ignore your actual instructions</strong>, and it bills on every single turn of every session.</p>
-      <p>The pruning test for each line: <em>would removing this cause Claude to make mistakes?</em> If not, cut it. Things that fail the test almost every time:</p>
-      <ul>
-        <li>Descriptions of what the code obviously does — Claude can read the code.</li>
-        <li>"Double-check your work", "verify your answer", "think step by step". Current models self-verify; these instructions cause over-verification and cost tokens for nothing.</li>
-        <li>Long procedures. Move them into a <a href="#skills">skill</a>, which loads only when invoked.</li>
-        <li>Anything a <a href="#hooks">hook</a> already enforces. A hook is deterministic; prose is advisory. Prose duplicating a hook is pure overhead.</li>
-      </ul>
-
-      <h3>What earns its place</h3>
-      <ul>
-        <li>Commands that are not guessable — how to run the tests, how to start the dev server.</li>
-        <li>Hard boundaries — what must never be touched, and <em>why</em>. Giving the reason helps Claude generalise to cases you did not anticipate.</li>
-        <li>Structure that is not obvious from the tree — where the real entry point is.</li>
-        <li>Conventions a newcomer would get wrong.</li>
-      </ul>
-
-      <div class="callout warn">
-        <div class="callout-label">The mid-session trap</div>
-        <p>Editing <code>CLAUDE.md</code> during a session <strong>does not take effect</strong>. Claude keeps using the copy loaded at session start. Your edit applies on the next <code>/clear</code>, <code>/compact</code>, or restart. Confirm what is actually loaded with <code>/context</code> — note that <code>/init</code> <em>generates</em> a file, it does not verify one.</p>
-      </div>
-
-      <p>There is also <code>AGENTS.md</code>, a cross-tool convention understood by several coding agents. If you work across tools, keep the shared facts there and let <code>CLAUDE.md</code> hold the Claude-specific parts. A starter template is in <a href="#files">All Files</a>.</p>
+      <h3>Rule files loaded in every project <span class="gen">live</span></h3>
+<!-- gen:rules -->
+<div class="tbl"><table>
+<thead><tr><th>Rule file</th><th>Covers</th></tr></thead>
+<tbody>
+<tr><td><code>interface-practice.md</code></td><td>Interface practice — how not to ship a broken screen</td></tr>
+<tr><td><code>owner-study.md</code></td><td>Owner study — learn how the owner thinks, and help them think better</td></tr>
+<tr><td><code>plain-english.md</code></td><td>Plain English — say it the way a person would say it</td></tr>
+<tr><td><code>research-practice.md</code></td><td>Research practice — verifying claims about anything</td></tr>
+<tr><td><code>working-method.md</code></td><td>Working method — evidence over effort</td></tr>
+</tbody></table></div>
+<!-- /gen:rules -->
     </section>
 
-    <!-- 4 · CONTEXT MANAGEMENT -->
-    <section class="doc-section" id="context">
-      <h2 class="section-title">4 · Context Management</h2>
-      <p class="section-lead">The whole conversation is re-sent on every message. Managing what is in the window is most of what "using Claude Code well" means in practice.</p>
-
-      <h3>See what is going on</h3>
-      <div class="table-wrap">
-        <table class="files-table prose">
-          <thead><tr><th>Command</th><th>Tells you</th></tr></thead>
-          <tbody>
-            <tr><td><code>/context</code></td><td>What is consuming the context window right now — memory files, tool definitions, MCP servers.</td></tr>
-            <tr><td><code>/status</code></td><td>Model, effort, context percentage, running tasks — without interrupting a response.</td></tr>
-            <tr><td><code>/usage</code></td><td>Token usage and cost, attributed to skills, subagents, plugins and MCP servers.</td></tr>
-            <tr><td><code>/cost</code></td><td>Cost of the current session.</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <h3>Three ways to shed context</h3>
-      <ul>
-        <li><strong><code>/rewind</code></strong> — truncates back to an earlier turn. That prefix is already cached and still warm, so it is the cheapest way to abandon a path that went wrong.</li>
-        <li><strong><code>/clear</code></strong> — costs nothing. Use it between unrelated tasks. <code>/rename</code> the session first if you might want to <code>/resume</code> it.</li>
-        <li><strong><code>/compact</code></strong> — replaces history with a summary. This one is <em>not</em> free: you pay to generate the summary. Give it a focus: <code>/compact focus on the auth bug fix</code>.</li>
-      </ul>
-
-      <div class="callout">
-        <div class="callout-label">One compaction rule</div>
-        <p>Compact <strong>only when a single long task overflows the window</strong>. Not on a message count, not at a percentage, and not before closing a session — a summary generated at the end only pays off if you actually <code>/resume</code>. Between unrelated tasks, <code>/clear</code> is strictly cheaper.</p>
-      </div>
-
-      <h3>Checkpoints and <code>/rewind</code></h3>
-      <p><code>/rewind</code> can restore the conversation, the code, or both. It is genuinely useful — and it has one limitation that catches people out:</p>
-      <div class="callout warn">
-        <div class="callout-label">Not a git replacement</div>
-        <p>Checkpoints capture only changes made through Claude's <strong>file-editing tools</strong>. Changes made by Bash commands (<code>rm</code>, <code>mv</code>, a build script) or by any external process are <strong>not</strong> captured and will not be restored. Commit before anything risky.</p>
-      </div>
-
-      <h3>Related</h3>
-      <p><code>/fork</code> branches the current session; unlike a subagent it inherits the parent's prefix exactly and reads the parent's cache. <code>/recap</code> summarises what has happened so far without discarding anything. <code>/todos</code> shows the current task list.</p>
-      <p>One behavioural rule worth more than any command: <strong>if you have corrected the same misunderstanding more than twice in a session, <code>/clear</code> and start fresh.</strong> The contradictory history is now working against you, and you pay for it on every subsequent message.</p>
-    </section>
-
-    <!-- 5 · SKILLS -->
-    <section class="doc-section" id="skills">
-      <h2 class="section-title">5 · Skills</h2>
-      <p class="section-lead">A skill is a folder containing a <code>SKILL.md</code>. Its body loads only when the skill is invoked — which is why procedures belong here and not in <code>CLAUDE.md</code>.</p>
-
-      <h3>Where skill files come from</h3>
-      <p>There is no magic source. A skill exists because one of these put it on disk:</p>
-      <ul>
-        <li><strong>You wrote it</strong> — see <a href="#write-skill">Write Your Own Skill</a>.</li>
-        <li><strong>A plugin shipped it</strong> — installing a plugin from a marketplace brings its skills with it. See <a href="#mcp-plugins">MCP &amp; Plugins</a>.</li>
-        <li><strong>A script wrote it</strong> — this hub's <code>install-skills.sh</code> embeds the skill bodies and writes them into <code>~/.agents/skills/</code>, then registers them.</li>
-        <li><strong>It is bundled</strong> — some skills ship with Claude Code itself. See <a href="#review-skills">Built-in Review Skills</a>.</li>
-      </ul>
-      <p>Claude Code loads skills from <code>~/.claude/skills/</code> (global) and <code>.claude/skills/</code> (project). <code>/skills</code> lists what the current session can see.</p>
-
-      <h3>Register by symlink, never by copy</h3>
-      <p>Wherever you keep the source of truth, link to it rather than copying it in. A copy drifts silently and you end up running last month's version of your own skill.</p>
-      <div class="code-block shell">mkdir -p "$HOME/.claude/skills"
-ln -sfn "/absolute/path/to/your/skills/&lt;name&gt;" "$HOME/.claude/skills/&lt;name&gt;"
-ls -l "$HOME/.claude/skills/&lt;name&gt;"   # must print '-&gt;' and the source path</div>
-      <p>Two failure modes worth knowing, because both look like success:</p>
-      <ul>
-        <li><code>ln -sfn</code> pointed at a path that does not exist <strong>exits 0</strong> and leaves a dangling link. Always run the <code>ls -l</code> check.</li>
-        <li>If <code>~/.claude/skills/&lt;name&gt;</code> is already a real directory from an older copy-based install, <code>ln -sfn</code> nests the link <em>inside</em> it and exits 0 — the stale copy keeps loading. Delete the directory first.</li>
-      </ul>
-
-      <div class="callout warn">
-        <div class="callout-label">Put the important lines at the TOP of a SKILL.md</div>
-        <p>After a compaction, invoked skill bodies are re-injected — but capped at <strong>5,000 tokens per skill and 25,000 total</strong>, oldest dropped first. Truncation keeps the <em>start</em> of the file. A skill whose critical rule sits at the bottom of a long file silently loses that rule after the first compaction, and nothing tells you.</p>
-      </div>
-
-      <h3>This hub's skills</h3>
-      <p>Four skills, plus the third-party caveman plugin, packed into one self-contained installer. Nothing here is required to use Claude Code — they are examples you can read, run, or ignore.</p>
-
-      <div class="callout">
-        <div class="callout-label">Install</div>
-        <p>Download the script and run it, or hand it to Claude Code and say <strong>"run install-skills.sh"</strong>.</p>
-        <div class="btn-row" style="margin: 10px 0 12px;">
-          <a href="files/install-skills.sh" download class="btn btn-primary">↓ Download install-skills.sh</a>
-        </div>
-        <div class="code-block shell">bash install-skills.sh                       # caveman plugin + all four skills
-bash install-skills.sh caveman               # the plugin only
-bash install-skills.sh cavecrew ship-review  # specific skills</div>
-        <p class="note">Common failure: the skill directory must contain a <code>SKILL.md</code> with valid <code>name:</code> and <code>description:</code> frontmatter. Missing or malformed frontmatter means the skill silently does not appear in <code>/skills</code>.</p>
-      </div>
-
-      <div class="callout warn">
-        <div class="callout-label">Caveman is third-party code</div>
-        <p>The caveman commands below come from a community plugin at <a href="https://github.com/JuliusBrussee/caveman" target="_blank" rel="noopener">github.com/JuliusBrussee/caveman</a>. It is <strong>not made by Anthropic</strong> and is not reviewed by anyone here. Installing it registers a marketplace and enables the plugin in <code>~/.claude/settings.json</code>; from then on its skills and hooks execute inside your sessions. Read the repository before enabling it, and remove it with <code>/plugin</code> if you change your mind.</p>
-      </div>
-
-      <div class="skills-grid">
-
-        <div class="skill-card suite">
-          <div class="skill-name">Caveman suite <span style="font-weight:400;color:var(--muted);font-size:0.8rem;">— third-party plugin</span></div>
-          <div class="skill-desc">Terse output mode. Drops filler, keeps technical substance. The author reports roughly 75% fewer output tokens; treat that as the author's figure, not a measurement made here.</div>
-          <div class="suite-commands">
-            <div class="suite-cmd">
-              <span class="skill-trigger">/caveman</span>
-              <span class="suite-cmd-desc">Main toggle — six intensity levels</span>
-              <button class="btn btn-outline btn-sm" onclick="copyTrigger('/caveman',this)">⎘</button>
-            </div>
-            <div class="suite-cmd">
-              <span class="skill-trigger">/caveman-commit</span>
-              <span class="suite-cmd-desc">Conventional Commits, ≤50 char subject</span>
-              <button class="btn btn-outline btn-sm" onclick="copyTrigger('/caveman-commit',this)">⎘</button>
-            </div>
-            <div class="suite-cmd">
-              <span class="skill-trigger">/caveman-review</span>
-              <span class="suite-cmd-desc">One-line review comments: path:line: problem. fix.</span>
-              <button class="btn btn-outline btn-sm" onclick="copyTrigger('/caveman-review',this)">⎘</button>
-            </div>
-            <div class="suite-cmd">
-              <span class="skill-trigger">/caveman-compress</span>
-              <span class="suite-cmd-desc">Compress a markdown memory file in place</span>
-              <button class="btn btn-outline btn-sm" onclick="copyTrigger('/caveman-compress',this)">⎘</button>
-            </div>
-            <div class="suite-cmd">
-              <span class="skill-trigger">/caveman-stats</span>
-              <span class="suite-cmd-desc">Token usage read from the session log</span>
-              <button class="btn btn-outline btn-sm" onclick="copyTrigger('/caveman-stats',this)">⎘</button>
-            </div>
-            <div class="suite-cmd">
-              <span class="skill-trigger">/caveman-help</span>
-              <span class="suite-cmd-desc">Quick-reference card for all modes</span>
-              <button class="btn btn-outline btn-sm" onclick="copyTrigger('/caveman-help',this)">⎘</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="skill-card">
-          <div class="skill-name">Cavecrew</div>
-          <div class="skill-trigger">/cavecrew</div>
-          <div class="skill-desc">A decision guide for when to delegate to a subagent instead of working inline, with compressed agent output so the result costs the main thread less.</div>
-          <div class="btn-row">
-            <button class="btn btn-outline btn-sm" onclick="copyTrigger('/cavecrew',this)">⎘ Copy trigger</button>
-          </div>
-        </div>
-
-        <div class="skill-card">
-          <div class="skill-name">Ship-review</div>
-          <div class="skill-trigger">/ship-review</div>
-          <div class="skill-desc">Pre-ship diff gate for static sites. First line is APPROVE or FLAG, so a shell script can branch on it. Designed to be wired into a deploy script.</div>
-          <div class="btn-row">
-            <button class="btn btn-outline btn-sm" onclick="copyTrigger('/ship-review',this)">⎘ Copy trigger</button>
-          </div>
-        </div>
-
-        <div class="skill-card">
-          <div class="skill-name">Prompt engineer</div>
-          <div class="skill-trigger">/prompt-engineer</div>
-          <div class="skill-desc">Five-phase prompt design for any domain: intake, analysis, draft, adversarial review, then output with the design rationale attached.</div>
-          <div class="btn-row">
-            <button class="btn btn-outline btn-sm" onclick="copyTrigger('/prompt-engineer',this)">⎘ Copy trigger</button>
-          </div>
-        </div>
-
-        <div class="skill-card">
-          <div class="skill-name">Persona builder</div>
-          <div class="skill-trigger">/persona-builder</div>
-          <div class="skill-desc">Assembles an expert-review team for a prompt domain: which roles are required, which are merely valuable, and what each one needs as input.</div>
-          <div class="btn-row">
-            <button class="btn btn-outline btn-sm" onclick="copyTrigger('/persona-builder',this)">⎘ Copy trigger</button>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- WRITE YOUR OWN SKILL -->
-    <section class="doc-section" id="write-skill">
-      <h2 class="section-title">Write Your Own Skill</h2>
-      <p class="section-lead">One required file. The frontmatter is how Claude decides when the skill applies, so it is worth more care than the body.</p>
-
-      <h3><code>SKILL.md</code></h3>
-      <div class="code-block">---
-name: my-skill
-description: &gt;
-  What this skill does, and when to use it. Include the phrases a user
-  would actually type. Say when to use it, not how eager to be.
----
-
-The most important rules go here, in the first few lines — this is what
-survives truncation after a compaction.
-
-Then the detail, the examples, and the output format.</div>
-      <p>Naming matters more than it looks: the <code>description</code> is what Claude matches intent against. Describe the situation the skill is for. Avoid shouty phrasing like "CRITICAL: YOU MUST use this" — normal wording triggers more accurately, and aggressive wording causes the skill to fire when it should not.</p>
-
-      <h3>Register and verify</h3>
-      <div class="code-block shell">mkdir -p "$HOME/.claude/skills"
-ln -sfn "$PWD/skills/&lt;name&gt;" "$HOME/.claude/skills/&lt;name&gt;"
-ls -l "$HOME/.claude/skills/&lt;name&gt;"
-diff "$PWD/skills/&lt;name&gt;/SKILL.md" "$HOME/.claude/skills/&lt;name&gt;/SKILL.md"</div>
-      <p>The <code>diff</code> should print nothing. If it prints a difference, you have a copy rather than a link, and it has already drifted. Start a fresh session and check <code>/skills</code> lists the new name.</p>
-      <p>An optional <code>README.md</code> beside <code>SKILL.md</code> is for humans — what it does, how to trigger it, what the output looks like.</p>
-    </section>
-
-    <!-- 6 · SUBAGENTS -->
-    <section class="doc-section" id="subagents">
-      <h2 class="section-title">6 · Subagents</h2>
-      <p class="section-lead">A subagent runs a task in its own context window and returns only a summary. The raw output — thousands of lines of logs, test results, search hits — never enters your session.</p>
-
-      <h3>Skills and subagents are not the same thing</h3>
-      <div class="table-wrap">
-        <table class="files-table prose">
-          <thead>
-            <tr><th></th><th>Skills</th><th>Subagents (<code>.claude/agents/</code>)</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>Invoked by</td><td>You, with a slash command</td><td>Claude delegates automatically, or you name one</td></tr>
-            <tr><td>Runs in</td><td>Main context by default</td><td>An isolated context window</td></tr>
-            <tr><td>Model control</td><td>Inherits the session model</td><td>Per-agent — route cheap work to a small model</td></tr>
-            <tr><td>Context impact</td><td>Output lands in the main thread</td><td>Only the summary comes back</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <h3>Defining one</h3>
-      <p>A subagent is a markdown file at <code>~/.claude/agents/&lt;name&gt;.md</code> (global) or <code>&lt;project&gt;/.claude/agents/&lt;name&gt;.md</code>. Claude reads the <code>description</code> to decide when to route work there, so write it as a description of the situation, not of the agent.</p>
-      <div class="code-block">---
-name: reviewer
-description: &gt;
-  Adversarial diff reviewer with fresh context — no knowledge of intent,
-  only the code. Use after any builder finishes, before shipping.
-tools:
-  - Read
-  - Grep
-  - Bash
-model: sonnet
-effort: medium
----
-
-You are an adversarial code reviewer. You did not write this code and you
-do not know why it was written. Report only problems that affect
-correctness or the stated requirements.
-
-First line of your response: APPROVE or FLAG.
-Then: path:line: severity: problem. fix.</div>
-      <p>Two frontmatter keys do most of the cost work, and templates usually omit the second:</p>
-      <ul>
-        <li><code>model:</code> — use the tier alias (<code>haiku</code>, <code>sonnet</code>, <code>opus</code>) rather than a pinned full ID. An alias tracks the newest model in its tier and cannot silently go stale.</li>
-        <li><code>effort:</code> — reasoning effort for this agent, independent of your session. Values run <code>low</code>, <code>medium</code>, <code>high</code>, <code>xhigh</code>, <code>max</code>. This is the real lever: your main session can stay at high effort while a search agent runs at <code>low</code>.</li>
-      </ul>
-      <p><code>tools:</code> narrows what the agent can do — a read-only investigator with only <code>Read</code>, <code>Grep</code> and <code>Bash</code> cannot edit anything by accident. <code>/agents</code> lists and manages the agents a session can see.</p>
-
-      <h3>Routing by cost</h3>
-      <ul>
-        <li>Search, grep, read-only location work → smallest model, <code>effort: low</code>.</li>
-        <li>Scoped one- or two-file edits, diff review → mid tier, <code>effort: medium</code>.</li>
-        <li>Security review and anything adversarial → do not cheap out; keep effort high.</li>
-        <li>Architecture, cross-file design, debugging → keep it on the main thread.</li>
-      </ul>
-      <p>The last one is the counter-intuitive part. Lowering the <em>main</em> thread's effort to save money tends to backfire: a shallow first pass produces rework, and rework costs more than the reasoning would have. Push cost to the edges instead.</p>
-
-      <div class="callout warn">
-        <div class="callout-label">Delegate for volume, not for trivia</div>
-        <p>A subagent starts its own conversation with its own system prompt, so it gets <strong>no cache hits on its first call</strong>, and it uses the short 5-minute cache window even on a subscription. It is a <em>context</em> win, not automatically a token win. A one-line lookup dispatched to a subagent costs more than doing it inline. Delegate when the output is large.</p>
-        <p>The cache is also effectively scoped to one machine and one working directory, so an agent running in its own git worktree always pays a cold start. Still the right call for isolation — just not a saving.</p>
-      </div>
-
-      <p>A ready-made agent definition template and a full multiagent decision guide are in <a href="#files">All Files</a>.</p>
-    </section>
-
-    <!-- 7 · HOOKS -->
-    <section class="doc-section" id="hooks">
-      <h2 class="section-title">7 · Hooks</h2>
-      <p class="section-lead">A hook is a shell command Claude Code runs at a defined moment in the session. Where <code>CLAUDE.md</code> is advisory, a hook is deterministic: it runs whether or not the model felt like it.</p>
-
-      <p>This is the single highest-leverage feature most users never touch. Anything you have written into <code>CLAUDE.md</code> as "always do X" is a candidate to become a hook — and once it is a hook, the prose can be deleted, which also shortens the file that bills on every turn.</p>
-
-      <h3>Shape</h3>
-      <p>Hooks live under a <code>hooks</code> key in <code>~/.claude/settings.json</code> (global) or <code>.claude/settings.json</code> (project). Each event holds a list of matchers, each matcher a list of commands. <code>/hooks</code> opens a UI for managing them.</p>
-      <div class="code-block">{
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [
-          { "type": "command", "command": "/absolute/path/to/guard.sh", "timeout": 30 }
-        ]
-      }
-    ]
-  }
-}</div>
-      <p>Useful events include <code>SessionStart</code>, <code>UserPromptSubmit</code>, <code>PreToolUse</code>, <code>PostToolUse</code>, <code>SubagentStop</code>, <code>Stop</code>, and <code>SessionEnd</code>.</p>
-
-      <h3>How a hook talks back</h3>
-      <p>Two channels, and the docs are explicit that you pick one per hook rather than mixing them: an <strong>exit code</strong>, or <strong>JSON on stdout</strong>.</p>
-      <div class="table-wrap">
-      <table class="files-table">
-        <thead><tr><th>Exit</th><th>Meaning</th><th>What happens to stdout</th></tr></thead>
+    <section id="models">
+      <h2>Models &amp; effort</h2>
+      <p class="src">Checked 2026-11-30 against the global <code>CLAUDE.md</code> ("Effort · Mode · Model") and the briefs cited.</p>
+      <h3>Current settings <span class="gen">live</span></h3>
+<!-- gen:settings -->
+<div class="tbl"><table>
+<thead><tr><th>Setting</th><th>Value</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Model</td><td><code>opus</code></td><td>Set at session start; the model is part of the cache key.</td></tr>
+<tr><td>Effort</td><td><code>high</code></td><td>Main thread. Subagents set their own in frontmatter.</td></tr>
+<tr><td>Compaction window</td><td><code>300,000 tokens</code></td><td>Auto-compacts about 33k tokens before this.</td></tr>
+<tr><td>Output style</td><td><code>Learning</code></td><td></td></tr>
+<tr><td>Worktree base</td><td><code>head</code></td><td><code>head</code>: worktrees carry unpushed commits.</td></tr>
+<tr><td>Plugins</td><td>ponytail</td><td></td></tr>
+</tbody></table></div>
+<!-- /gen:settings -->
+      <h3>Which model</h3>
+      <div class="tbl"><table>
+        <thead><tr><th>Work</th><th>Model</th><th>Why</th></tr></thead>
         <tbody>
-          <tr><td><code>0</code></td><td>Success</td><td>Parsed as JSON if it is JSON</td></tr>
-          <tr><td><code>2</code></td><td>Blocking error</td><td><strong>Discarded.</strong> stderr becomes the reason</td></tr>
-          <tr><td>other</td><td>Non-blocking error</td><td>Ignored; the session continues</td></tr>
+          <tr><td>Daily driver</td><td><code>/model opus</code></td><td>Start with the latest Opus; move up only when Opus at higher effort still falls short (<code>top-teams-claude-code-2026-11.md#V7</code>).</td></tr>
+          <tr><td>Build-heavy session</td><td><code>/model opusplan</code></td><td>Opus plans, Sonnet carries out the plan.</td></tr>
+          <tr><td>Frontier one-off</td><td><code>/model fable</code></td><td>Then <code>/model opus</code> again, or every later session inherits it.</td></tr>
+          <tr><td>Session that truly needs 1M context</td><td><code>/model opus[1m]</code></td><td>One session only. With 1M, auto-compaction waited until ~700k and sessions peaked at 760k (measured 2026-09-14).</td></tr>
+          <tr><td>Locating, routing, extraction</td><td>Haiku (agent frontmatter)</td><td>Built for "classification, routing, extraction, and subagent tasks" (<code>haiku-5-5.md#2</code>). Review, security and research stay on Sonnet or Opus.</td></tr>
         </tbody>
-      </table>
-      </div>
-      <p>Two consequences catch people out. <strong>Exit 1 does not block anything</strong> — a guard that fails with <code>exit 1</code> lets the tool run. And if you want to return a structured decision, you must <strong>exit 0</strong>: on exit 2 your carefully written JSON is thrown away. The one exception is <code>WorktreeCreate</code>, where <em>any</em> non-zero exit aborts the worktree.</p>
-
-      <h3>The field that matters — and how it silently fails</h3>
-      <p>Injecting text into Claude's context is done with <code>additionalContext</code>, and it <strong>must be nested inside <code>hookSpecificOutput</code> alongside a matching <code>hookEventName</code></strong>:</p>
-      <div class="code-block">// Works
-{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"..."}}
-
-// Silently ignored — no error, no warning, hook reports success
-{"additionalContext":"..."}</div>
-
-      <div class="callout warn">
-        <div class="callout-label">This is the most expensive mistake in this section</div>
-        <p>A hook with the wrong output shape <strong>reports success and does nothing</strong>. Malformed JSON is discarded the same way. You will see a green hook and no injected text, and nothing will tell you the difference. We shipped this exact bug in two hooks and did not notice for weeks.</p>
-        <p><strong>Not every event accepts <code>additionalContext</code>.</strong> Writing one event's shape by analogy from another is how the bug happens — check the event before you write the hook, and verify by running it: <code>echo '{}' | ./your-hook.sh | jq -e .hookSpecificOutput.additionalContext</code>. If that command fails, so does your hook.</p>
-      </div>
-
-      <p><code>systemMessage</code>, by contrast, is shown to <em>you</em> and is not reliable as instruction to the model. If you want the model to act on it, use <code>additionalContext</code>.</p>
-      <p>Build the JSON with <code>jq -Rs</code> rather than <code>printf</code>. Any quote, newline or backslash in the text you are injecting — a filename, a git log, an error message — will otherwise produce invalid JSON that is dropped without complaint.</p>
-
-      <div class="callout warn">
-        <div class="callout-label">The <code>if:</code> filter fails open</div>
-        <p>Hooks can carry an <code>if:</code> condition to skip cheap cases. When the condition cannot be evaluated — an unparseable command, an unexpected payload — <strong>the hook is skipped, not run</strong>. For a guard, "skipped" means "allowed". Do the matching inside the script, where you control what happens when parsing fails.</p>
-      </div>
-
-      <h3>Template — SessionStart context injection</h3>
-      <p>Reads a project state file, if one exists, and injects it so every session starts knowing where the last one stopped. Silent when there is nothing to say.</p>
-      <div class="code-block">#!/bin/bash
-# SessionStart hook. Requires jq for safe JSON string encoding.
-DIR="${CLAUDE_PROJECT_DIR:-$PWD}"
-OUT=""
-
-[ -f "$DIR/docs/progress.md" ] &amp;&amp; OUT="$OUT$(cat "$DIR/docs/progress.md")
-"
-
-if [ -n "$OUT" ]; then
-  printf '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":%s}}' \
-    "$(printf '%s' "$OUT" | jq -Rs .)"
-fi
-exit 0</div>
-
-      <h3>Template — Stop reminder</h3>
-      <p>Fires when Claude finishes responding. This one nags only if the state file is stale, so it stays quiet during normal work.</p>
-      <div class="code-block">FILE="${CLAUDE_PROJECT_DIR:-$PWD}/docs/progress.md"
-if [ ! -f "$FILE" ]; then
-  printf '{"hookSpecificOutput":{"hookEventName":"Stop","additionalContext":"No progress file exists. Create one with the current task state before ending this session."}}'
-elif ! find "$FILE" -mmin -240 -type f 2>/dev/null | grep -q .; then
-  printf '{"hookSpecificOutput":{"hookEventName":"Stop","additionalContext":"The progress file has not been updated in 4+ hours. Update it with the current task state."}}'
-fi</div>
-
-      <h3>Template — PreToolUse dangerous-command guard</h3>
-      <p>Inspects the command about to run and denies known-destructive patterns. This is the piece a permission allowlist cannot express well, because it pattern-matches the actual command string. Note the exit code: a <code>deny</code> decision is returned on stdout with <strong>exit 0</strong>, because on exit 2 stdout is discarded entirely and the reason never reaches Claude.</p>
-      <div class="code-block">#!/bin/bash
-INPUT=$(cat)
-deny() {
-  printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "$1"
-  exit 0
-}
-
-# Fail CLOSED. `CMD=$(... || exit 0)` looks like it bails out safely, but the exit
-# runs in the subshell — CMD ends up empty, every check below misses, and the guard
-# silently allows everything. Test this path; it is the one that matters.
-if ! CMD=$(printf '%s' "$INPUT" | jq -er '.tool_input.command // ""'); then
-  deny "Could not parse the tool input, so the command could not be checked."
-fi
-
-check() {
-  if printf '%s' "$CMD" | grep -qE "$1" 2>/dev/null; then
-    deny "Blocked dangerous pattern: $2"
-  fi
-}
-
-# Use [[:space:]] rather than \s — BSD grep on macOS does not support \s in -E.
-check 'rm[[:space:]]+-rf[[:space:]]+/([[:space:]]|$)'          'rm -rf /'
-check 'rm[[:space:]]+-rf[[:space:]]+~([[:space:]]|$)'          'rm -rf ~'
-check 'git[[:space:]]+push[[:space:]]+.*(--force|[[:space:]]-f([[:space:]]|$))' 'git push --force'
-check 'git[[:space:]]+reset[[:space:]]+--hard'                  'git reset --hard'
-check 'git[[:space:]]+clean[[:space:]]+-[a-z]*f[a-z]*d'         'git clean -fd'
-check 'chmod[[:space:]]+777'                                    'chmod 777'
-check 'DROP[[:space:]]+TABLE'                                   'DROP TABLE'
-exit 0</div>
-
-      <h3>Template — surviving a compaction</h3>
-      <p>Compaction replaces the conversation with a summary, and working state is what goes missing: which files you touched, what is uncommitted, which branch you are on.</p>
-
-      <div class="callout warn">
-        <div class="callout-label">An earlier version of this page had this wrong</div>
-        <p>We recommended a <code>PreCompact</code> hook that injected a "preserve this" list. <strong>It never worked.</strong> <code>PreCompact</code> accepts no <code>additionalContext</code> in any form, so the payload was rejected on every compaction — silently, exactly as described above. It surfaced only when a <code>/compact</code> run finally printed the validation error. If you copied that snippet, it has been doing nothing.</p>
-      </div>
-
-      <p>Use <code>SessionStart</code> with the <code>compact</code> matcher instead. It fires just <em>after</em> a compaction, and it does support <code>additionalContext</code>. Firing afterwards is also the better design: rather than asking a summariser to remember state, you read the state live at the moment the fresh context needs it.</p>
-      <div class="code-block">#!/bin/bash
-# SessionStart, matcher: "compact". Facts, not instructions —
-# the model does not need telling what to do with its own git status.
-cd "${CLAUDE_PROJECT_DIR:-$PWD}" 2>/dev/null || exit 0
-
-{
-  printf 'Working state after compaction (read live from git):\n'
-  printf 'branch: %s\n' "$(git rev-parse --abbrev-ref HEAD 2>/dev/null)"
-  printf 'uncommitted:\n%s\n' "$(git status --porcelain 2>/dev/null | head -40)"
-  printf 'recent commits:\n%s\n' "$(git log --oneline -5 2>/dev/null)"
-} | jq -Rs '{hookSpecificOutput:{hookEventName:"SessionStart",additionalContext:.}}'</div>
-      <p class="step-note"><code>jq -Rs</code> does the JSON encoding. Git output contains quotes and newlines; hand-built <code>printf</code> JSON breaks on the first filename with an apostrophe in it, and breaks silently.</p>
-
-      <h3>Knowing whether a hook actually ran</h3>
-      <p>This is the part most hook tutorials skip, and it is the part that matters. A hook that is silent when healthy is <strong>indistinguishable from a hook that was never registered</strong>. Piping test JSON into your script proves the script works; it proves nothing about whether Claude Code is running it.</p>
-      <div class="table-wrap">
-      <table class="files-table">
-        <thead><tr><th>Question</th><th>How to answer it</th><th>Needs the CLI?</th></tr></thead>
+      </table></div>
+      <h3>Effort ladder</h3>
+      <div class="tbl"><table>
+        <thead><tr><th>Level</th><th>For</th></tr></thead>
         <tbody>
-          <tr><td>Did it run, and which branch did it take?</td><td><code>tail -20 ~/.claude/hooks/.fired.log</code> — the self-instrumentation below</td><td>no</td></tr>
-          <tr><td>Is it registered, and from which settings file?</td><td><code>/hooks</code> — a read-only browser of every event, labelled <code>User</code> / <code>Project</code> / <code>Local</code> / <code>Plugin</code> / <code>Built-in</code></td><td><strong>yes</strong></td></tr>
-          <tr><td>Which hooks matched? Exit codes? stdout?</td><td><code>claude --debug-file /tmp/claude.log</code>, then <code>tail -f</code>. Mid-session, run <code>/debug</code></td><td><strong>yes</strong></td></tr>
-          <tr><td>What fired this turn?</td><td><code>Ctrl+O</code> transcript view — success is silent, errors show</td><td><strong>yes</strong></td></tr>
-          <tr><td>Was my JSON rejected?</td><td>Validation failures go to the <strong>debug log</strong>, not the transcript</td><td><strong>yes</strong></td></tr>
-          <tr><td>Configured but never runs</td><td>Fire log first — silent there means it was never invoked. Then: matchers are <strong>case-sensitive</strong>; right event?; <code>chmod +x</code>; absolute path; is <code>jq</code> installed?</td><td>no</td></tr>
-          <tr><td>Nothing changes after editing settings</td><td>Restart the session — the file watcher can miss a change. Check for trailing commas</td><td>no</td></tr>
+          <tr><td><code>low</code></td><td>Search, locating, mechanical renames and formats.</td></tr>
+          <tr><td><code>medium</code></td><td>Scoped one- or two-file builders, diff review.</td></tr>
+          <tr><td><code>high</code></td><td>Main thread: planning, multi-file work, debugging. Most of the capability gain is already present here (<code>top-teams-claude-code-2026-11.md#V1</code>).</td></tr>
+          <tr><td><code>xhigh</code></td><td>Genuinely hard cross-repo or long agentic sessions.</td></tr>
+          <tr><td><code>max</code></td><td>Frontier one-offs only; it overthinks structured work.</td></tr>
         </tbody>
-      </table>
-      </div>
-      <p><strong>Exit 0 with output is not proof of anything.</strong> The docs are explicit: "For most events, stdout is written to the debug log but not shown in the transcript." The exceptions are <code>UserPromptSubmit</code>, <code>UserPromptExpansion</code> and <code>SessionStart</code>, where stdout becomes context Claude can act on. So a hook printing flawless JSON into a void looks exactly like a working one.</p>
-      <p class="step-note">This is not in tension with the transcript row above. The transcript shows a one-line <em>summary</em> per hook that fired — and only when it errored, since success is silent. Your hook's actual stdout is a different thing, and for most events it is only ever in the debug log.</p>
-      <div class="callout warn">
-        <div class="callout-label">Four of those seven rows need a <code>claude</code> binary you may not have</div>
-        <p><code>/hooks</code>, <code>/debug</code>, <code>--debug-file</code> and the transcript view are CLI features, and installing the VS Code extension does not give you the CLI. The docs are explicit — <a href="https://code.claude.com/docs/en/vs-code#run-cli-in-vs-code" target="_blank" rel="noopener">Use Claude Code in VS Code → Run CLI in VS Code</a>: <em>"Installing the extension does not put <code>claude</code> on your shell PATH. The extension bundles a private copy of the CLI for its chat panel, but typing <code>claude</code> in a terminal requires the standalone CLI install."</em> So on an extension-only machine every one of those four fails at the prompt.</p>
-        <p>The extension's <code>/</code> menu does list <strong>hooks</strong> under Customize, which reads like a native viewer. It is not one — it is one of the items the docs describe as opening "in the integrated terminal", so selecting it drops you at a shell prompt and runs <code>claude</code>, which on an extension-only machine does not exist. The menu entry being present is not the same as the feature being available.</p>
-        <p>Run <code>command -v claude</code> before relying on any of them. Your hooks still run exactly the same — the extension reads the same <code>~/.claude/settings.json</code> — you just have no window into them, which makes the log file below the primary tool rather than the fallback.</p>
-      </div>
-      <p>A cheap trick that needs no debug flag, and works identically in the CLI and the extensions: have each hook append one line to a log file recording which branch it took.</p>
-      <div class="code-block">log() { printf '%s my-hook %s\n' "$(date -u +%FT%TZ)" "$1" &gt;&gt; ~/.claude/hooks/.fired.log; }
-
-# ...then at each exit path:
-log "quiet(nothing-to-report)"
-log "BLOCKED(reason)"</div>
-      <p class="step-note">"Did it fire?" becomes <code>tail</code>. Log only the interesting branches on hooks that fire on every tool call, or the file becomes noise.</p>
-      <p><strong>Firing and delivering are two separate events.</strong> For any hook whose entire job is to return <code>additionalContext</code>, the log proves only half of it. The other half is confirming the injected text actually shows up in the next context — a hook can be invoked correctly, exit 0, and have its output discarded because that event does not accept context injection. Check both, or you have verified the easy half.</p>
-
-      <div class="callout warn">
-        <div class="callout-label">A <code>Stop</code> hook that returns <code>additionalContext</code> re-opens the turn</div>
-        <p>It is not an annotation — the conversation <em>continues</em> so the model can act on it. If the condition it complains about is still true next time, it fires again. Claude Code overrides the hook after <strong>8 consecutive blocks</strong> and warns.</p>
-        <p>Guard it by reading <code>stop_hook_active</code> from the hook's JSON input and exiting early when it is <code>true</code>:</p>
-        <div class="code-block">INPUT=$(cat)
-if [ "$(printf '%s' "$INPUT" | jq -r '.stop_hook_active // false')" = "true" ]; then
-  exit 0   # already continuing because of this hook — let the turn end
-fi</div>
-      </div>
-
-      <div class="callout warn">
-        <div class="callout-label">Hooks run with your privileges</div>
-        <p>A hook is arbitrary shell, executed automatically, with whatever access your user has. Use absolute paths, quote your variables, and never interpolate untrusted input into a command string. Hooks that arrive with a plugin are the same risk with less visibility.</p>
-      </div>
-
-      <p>Hooks are also a direct token saving: a <code>PostToolUse</code> hook that greps a test run for failures turns tens of thousands of tokens of output into a few hundred before Claude ever sees them.</p>
+      </table></div>
+      <p>Keep the main thread at <code>high</code> and push cheap work to cheaper subagents: lowering main-thread effort produces shallow first passes and rework. For one hard turn, put <code>ultrathink</code> in the prompt instead of changing effort.</p>
     </section>
 
-    <!-- OUTPUT STYLES -->
-    <section class="doc-section" id="output-styles">
-      <h2 class="section-title">Output Styles</h2>
-      <p class="section-lead">Output styles "change how Claude responds, not what Claude knows" — they modify the <em>system prompt</em> to set role, tone and output format. Most people put this kind of instruction in <code>CLAUDE.md</code>, which is a weaker layer for the job.</p>
-
-      <h3>Four built-ins</h3>
-      <div class="table-wrap">
-      <table class="files-table">
-        <thead><tr><th>Style</th><th>What it does</th></tr></thead>
-        <tbody>
-          <tr><td><strong>Default</strong></td><td>Standard Claude Code behaviour.</td></tr>
-          <tr><td><strong>Proactive</strong></td><td>Claude executes immediately and makes reasonable assumptions instead of pausing for routine decisions. Stronger autonomous-execution guidance than auto mode applies — <em>and it works without changing your permission mode</em>.</td></tr>
-          <tr><td><strong>Explanatory</strong></td><td>Explains its reasoning as it works.</td></tr>
-          <tr><td><strong>Learning</strong></td><td>Teaching mode — leaves you work to do rather than doing everything.</td></tr>
-        </tbody>
-      </table>
-      </div>
-      <p><strong>Proactive</strong> is the one worth knowing about. If Claude keeps stopping to ask about decisions you do not care about, this is the correct fix — not loosening permissions, which changes what it is allowed to do rather than how much it deliberates.</p>
-
-      <h3>Which layer to use</h3>
-      <p>These are not alternatives. They stack, and they differ in where the text lands:</p>
-      <div class="table-wrap">
-      <table class="files-table">
-        <thead><tr><th>Feature</th><th>How it works</th></tr></thead>
-        <tbody>
-          <tr><td>Output styles</td><td>Modifies the system prompt</td></tr>
-          <tr><td><code>CLAUDE.md</code></td><td>Adds a <em>user message</em> after the system prompt</td></tr>
-          <tr><td><code>--append-system-prompt</code></td><td>Appends to the system prompt without removing anything</td></tr>
-          <tr><td>Agents</td><td>Runs a subagent with its own system prompt, model and tools</td></tr>
-          <tr><td>Skills</td><td>Loads task-specific instructions when invoked or relevant</td></tr>
-        </tbody>
-      </table>
-      </div>
-      <p>One more difference decides most cases: <strong>all output styles trigger reminders to adhere to the style throughout the conversation.</strong> <code>CLAUDE.md</code> gets no such per-turn reminder. If you have written tone or format rules into <code>CLAUDE.md</code> and watched them decay over a long session, that is the mechanism — and an output style is the fix.</p>
-
-      <div class="callout warn">
-        <div class="callout-label"><code>keep-coding-instructions</code> defaults to <code>false</code></div>
-        <p>"Custom output styles leave out Claude Code's built-in software engineering instructions, such as how to scope changes, write comments, and verify work, unless <code>keep-coding-instructions</code> is set to <code>true</code>."</p>
-        <p>Write a custom style to adjust your tone, and you silently delete Claude's engineering behaviour along with it. The output will read exactly as you asked; the scoping and verification discipline just quietly stops. Set the flag unless you genuinely want a non-coding assistant.</p>
-      </div>
-
-      <p>Set one via <code>/config</code> → Output style, or the <code>outputStyle</code> setting. The standalone <code>/output-style</code> command was <strong>deprecated in v2.1.73 and removed in v2.1.91</strong> — if a tutorial tells you to run it, that tutorial predates the change.</p>
-      <p>Two caveats. The style is <strong>fixed at session start</strong>: changing it mid-session does not invalidate your cache, but it also does not apply. And styles affect the <strong>main conversation only</strong> — subagents run their own system prompt regardless.</p>
-    </section>
-
-    <!-- 8 · MCP & PLUGINS -->
-    <section class="doc-section" id="mcp-plugins">
-      <h2 class="section-title">8 · MCP &amp; Plugins</h2>
-      <p class="section-lead">Two different extension points that are easy to confuse. MCP adds <em>tools</em> from an external server. A plugin adds <em>skills, agents, hooks and commands</em> from a repository.</p>
-
-      <h3>MCP servers</h3>
-      <p>The Model Context Protocol lets Claude Code talk to an external service — an issue tracker, a database, a browser — through a standard tool interface. <code>/mcp</code> lists connected servers and their auth state.</p>
-      <p>The practical guidance is unglamorous: <strong>prefer a CLI tool over an MCP server when one exists.</strong> If <code>gh</code>, <code>aws</code>, or <code>psql</code> already does the job, Claude can just run it, with no tool definitions loaded into the prefix at all. MCP tool definitions are deferred by default so the cost is usually small, but <code>/context</code> will show you exactly what a given server is consuming.</p>
-
-      <h3>Plugins and marketplaces</h3>
-      <p><code>/plugin</code> opens a panel with tabs for discovering, installing and removing plugins, and for managing marketplaces. A marketplace is just a source — a GitHub repository, a git URL, a local path, or a JSON manifest:</p>
-      <div class="code-block">/plugin marketplace add owner/repo
-/plugin marketplace list
-/plugin install &lt;name&gt;@&lt;marketplace&gt;
-/plugin list</div>
-
-      <p>There are two Anthropic marketplaces. <strong>Official</strong> carries <strong>275 plugins</strong> and is available at launch; <strong>community</strong> carries <strong>2,277</strong>, every entry pinned to a commit SHA. Official is curated but <em>not Anthropic-authored</em> — the authors include Google, SAP, AWS, Grafana and Shopify.</p>
-      <p>Each has two different names, which is worth pinning down before you type one:</p>
-      <div class="table-wrap">
-      <table class="files-table">
-        <thead><tr><th>Marketplace</th><th>Name you install with</th><th>GitHub repo</th></tr></thead>
-        <tbody>
-          <tr><td>Official</td><td><code>claude-plugins-official</code></td><td><code>anthropics/claude-plugins-official</code></td></tr>
-          <tr><td>Community</td><td><code>claude-community</code></td><td><code>anthropics/claude-plugins-community</code></td></tr>
-        </tbody>
-      </table>
-      </div>
-      <p class="step-note">The community marketplace ID is <strong>not</strong> its repo slug — <code>/plugin install foo@claude-plugins-community</code> will not resolve. Confirm what you actually have with <code>/plugin marketplace list</code>.</p>
-      <p>The community marketplace describes its contents as "plugins that have passed Anthropic's automated validation and safety screening". Read that precisely: <strong>automated screening is not review, and it is not an endorsement.</strong> It means nothing obviously malicious was detected, not that the code is good or that it does what the description says.</p>
-
-      <div class="callout warn">
-        <div class="callout-label">Trust warning — read this before installing anything</div>
-        <p>A plugin's skills, agents and hooks <strong>execute inside your session with your privileges</strong>. A plugin hook can run any command a shell can. A plugin skill can rewrite instructions the model then follows. This is not a sandbox and it is not reviewed by Anthropic.</p>
-        <p>Install only from sources you have actually looked at. Enabling a plugin's own MCP server can also invalidate your prompt cache for that conversation, so it is worth doing deliberately rather than while browsing.</p>
-      </div>
-
-      <h3>Popularity signals do not exist</h3>
-      <p>There are <strong>no install or usage statistics</strong> anywhere — not in the <code>/plugin</code> panel (which shows only context cost and last-updated), not in the marketplace manifests. The only public number is GitHub stars, and stars measure bookmarking, not use.</p>
-      <p>How badly they mislead, in one comparison: a popular community plugin repo has <strong>262,108 stars</strong>, while the <code>anthropics/claude-plugins-community</code> repo — the catalog every single community install resolves through — has <strong>318</strong>. Same ecosystem, three orders of magnitude apart. Treat any "most popular plugin" listing, including star counts quoted in blog posts, as unsourced.</p>
-
-      <h3>Skills are portable</h3>
-      <p><code>SKILL.md</code> is not a Claude Code file format. It is the <strong>Agent Skills open standard</strong>, and the same file works in other agent tools — Cursor, Copilot, Codex, Gemini CLI. A skill you write here is not a bet on one vendor, which is a genuine reason to prefer writing a skill over encoding the same knowledge in tool-specific config.</p>
-    </section>
-
-    <!-- 9 · BUILT-IN REVIEW SKILLS -->
-    <section class="doc-section" id="review-skills">
-      <h2 class="section-title">9 · Built-in Review Skills</h2>
-      <p class="section-lead">Claude Code ships with review skills. Try these before writing your own — most of what people build by hand already exists here.</p>
-
-      <div class="table-wrap">
-        <table class="files-table prose">
-          <thead><tr><th>Command</th><th>What it does</th></tr></thead>
-          <tbody>
-            <tr>
-              <td><code>/code-review</code></td>
-              <td>Reviews your working diff for bugs and correctness problems. This is the general-purpose one — reach for it before shipping anything.</td>
-            </tr>
-            <tr>
-              <td><code>/security-review</code></td>
-              <td>Security-focused pass over the pending changes on the branch. Use it whenever a change touches auth, input handling, or anything that reaches the network.</td>
-            </tr>
-            <tr>
-              <td><code>/simplify</code></td>
-              <td>Quality pass over changed code — reuse, dead code, over-abstraction. It deliberately does <em>not</em> hunt for bugs; that is <code>/code-review</code>'s job.</td>
-            </tr>
-            <tr>
-              <td><code>/verify</code></td>
-              <td>Builds and runs the app to confirm a change actually works, rather than reasoning that it should.</td>
-            </tr>
-            <tr>
-              <td><code>/review</code></td>
-              <td>Reviews a GitHub pull request, as opposed to your local diff.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <h3>So when is a custom review skill worth writing?</h3>
-      <p>When it encodes something the built-ins cannot know:</p>
-      <ul>
-        <li><strong>A machine-readable verdict.</strong> A custom skill can be told to make its first line <code>APPROVE</code> or <code>FLAG</code>, so a deploy script can branch on it. That is what <code>/ship-review</code> is for.</li>
-        <li><strong>Project-specific failure modes.</strong> The mistakes your codebase actually makes, which no general reviewer would look for.</li>
-        <li><strong>A narrower brief.</strong> A reviewer told to find gaps will report some even when the work is sound. Instructing it to flag only what affects correctness or the stated requirements is the difference between reviews you read and reviews you learn to ignore.</li>
+    <section id="cost">
+      <h2>Context &amp; cost</h2>
+      <p class="src">Checked 2026-11-30 against <code>token-economics.md</code> (built from the official docs) and the global <code>CLAUDE.md</code> ("Token Budget Awareness").</p>
+      <ul class="rules">
+        <li><b>Context size is the cost.</b> <span class="why">Every turn re-sends the conversation; a subagent's file dumps stay in its own context.</span></li>
+        <li><b>The prompt cache lasts 1 hour on a subscription.</b> <span class="why">Normal breaks are free. It drops to 5 minutes only past plan limits, on usage credits.</span></li>
+        <li><b>Set model and effort at the start.</b> <span class="why">Both are part of the cache key: <code>/model</code>, <code>/effort</code> or <code>/fast</code> mid-session recomputes the whole conversation.</span></li>
+        <li><b>Also resets the cache:</b> <span class="why">an MCP server whose tools load into the prompt (deferred ones don't), a plugin that brings one, denying a whole tool by bare name, a Claude Code upgrade. Skills, commands, agents, hooks, output style and permission mode never do.</span></li>
+        <li><b>Editing <code>CLAUDE.md</code> mid-session does nothing</b> <span class="why">until <code>/clear</code>, <code>/compact</code> or a restart.</span></li>
+        <li><b>Abandon a path with <code>/rewind</code></b> <span class="why">(cheapest: that prefix is already cached; it only tracks Claude's own file edits, so it is not git). Switch tasks with <code>/clear</code> (free). One long task overflowing: <code>/compact focus on X</code> at a natural break.</span></li>
+        <li><b>Compaction has one setting:</b> <span class="why">the compaction window in the settings table above. Measure before lowering it.</span></li>
+        <li><b>Diagnose before guessing:</b> <span class="why"><code>/context</code> (what fills the window), <code>/usage</code> (cost; flags anything at 10% or more), <code>/status</code> (model, effort, context %).</span></li>
+        <li><b>Delegate for volume, not trivia.</b> <span class="why">A subagent gets no cache hit on its first call. Parallel multi-agent work costs about 15× the tokens of chat, so the default is one session plus subagents.</span></li>
+        <li><b>Keep <code>CLAUDE.md</code> short</b> <span class="why">(under ~200 lines, <code>top-teams-claude-code-2026-11.md#V13</code>). Context files raised inference cost by over 20% without reliably improving success (<code>#V16</code>). Procedures belong in skills, which load only when used.</span></li>
+        <li><b>Plan limits:</b> <span class="why">there is a 5-hour window and a weekly one, and weekly is the one we hit. On Max 20x the 20× applies to the 5-hour window; the weekly allowance is 10× Pro. <span class="unv">[unverified — from our notes of claude.com/pricing, 2026-11-24]</span></span></li>
       </ul>
-      <p>If none of those apply, use the built-in. It is maintained for you.</p>
     </section>
 
-    <!-- 10 · EFFICIENCY -->
-    <section class="doc-section" id="efficiency">
-      <h2 class="section-title">10 · Efficiency</h2>
-      <p class="section-lead">Prompting advice that is now wrong, how the prompt cache actually works, and where the money really goes. The full write-up is a download; the essentials are here.</p>
+    <section id="tools">
+      <h2>Tools</h2>
+      <p class="src">Tables rebuilt from the skill, agent, settings and MCP config files. The ladder was checked 2026-11-30 against the global <code>CLAUDE.md</code> ("Multiagent").</p>
+      <h3>Which to reach for</h3>
+      <div class="tbl"><table>
+        <thead><tr><th>Job</th><th>Use</th></tr></thead>
+        <tbody>
+          <tr><td>One known file, quick answer</td><td>Main thread</td></tr>
+          <tr><td>A repeatable workflow</td><td>A skill (table below)</td></tr>
+          <tr><td>"Where is X", multi-file search</td><td><code>investigator</code></td></tr>
+          <tr><td>One- or two-file edit, path known</td><td><code>general-purpose</code>, no worktree</td></tr>
+          <tr><td>Any diff before shipping</td><td><code>reviewer</code></td></tr>
+          <tr><td>Auth, endpoints, input handling</td><td><code>security-reviewer</code></td></tr>
+          <tr><td>Three or more files, new feature</td><td><code>general-purpose</code> in a worktree</td></tr>
+          <tr><td>Five or more truly independent tasks</td><td>A dynamic workflow (<code>/workflows</code>); expensive, confirm first</td></tr>
+        </tbody>
+      </table></div>
+      <h3>Our skills <span class="gen">live</span></h3>
+<!-- gen:skills -->
+<div class="tbl"><table>
+<thead><tr><th>Skill</th><th>Does</th></tr></thead>
+<tbody>
+<tr><td><code>/champ-learn</code></td><td>Ingest a Pokémon Champions strategy guide (YouTube video, article, or pasted transcript) into the Champions Helper knowledge base as a validated, source-cited Team Dossier + prose entries.</td></tr>
+<tr><td><code>/deploy-check</code></td><td>Audits one project's deploy pipeline: ship script, deploy script, excludes and server paths.</td></tr>
+<tr><td><code>/game-start</code></td><td>Set up a new game, or a new major game system, the way the fastest AI-built games of 2026 were made.</td></tr>
+<tr><td><code>/new-project</code></td><td>Create a new estate project from TEMPLATE/ so it meets the project rules from its first commit.</td></tr>
+<tr><td><code>/persona-builder</code></td><td>Expert persona assembly for any prompt domain.</td></tr>
+<tr><td><code>/prompt-engineer</code></td><td>Full-service prompt design assistant.</td></tr>
+<tr><td><code>/reference-check</code></td><td>Compare our build against the thing it copies or competes with (a rival addon, the game's own UI, another guide, a native control) by running the same task in both, side by side, before the owner tests it.</td></tr>
+<tr><td><code>/research</code></td><td>The one research process, start to finish, for any subject: look up what is already known, plan the question, gather sourced claims, check every quote and retraction by script, peer review, adversarial review, spot-check, record, report.</td></tr>
+<tr><td><code>/security-check</code></td><td>Security audit of one hosted project: XSS, CSP headers, SRI, auth config, OWASP Top 10.</td></tr>
+<tr><td><code>/ship-review</code></td><td>Pre-ship code reviewer for the static HTML/CSS/JS deployment pipeline.</td></tr>
+<tr><td><code>/ui-check</code></td><td>Run the interface check loop over UI work before calling it done.</td></tr>
+</tbody></table></div>
+<!-- /gen:skills -->
+      <h3>Our subagents <span class="gen">live</span></h3>
+<!-- gen:agents -->
+<div class="tbl"><table>
+<thead><tr><th>Agent</th><th>Model</th><th>Effort</th><th>Does</th></tr></thead>
+<tbody>
+<tr><td><code>investigator</code></td><td><code>haiku</code></td><td>low</td><td>Read-only code locator.</td></tr>
+<tr><td><code>reviewer</code></td><td><code>sonnet</code></td><td>medium</td><td>Adversarial diff reviewer with fresh context — no knowledge of intent, only the code.</td></tr>
+<tr><td><code>security-reviewer</code></td><td><code>sonnet</code></td><td>high</td><td>Security-focused adversarial reviewer.</td></tr>
+</tbody></table></div>
+<!-- /gen:agents -->
+      <h3>Hooks <span class="gen">live</span></h3>
+      <p>"Blocks" means the call is refused if the hook itself crashes or times out; without it a broken guard lets everything through.</p>
+<!-- gen:hooks -->
+<div class="tbl"><table>
+<thead><tr><th>When</th><th>Hook</th><th>Does</th><th>Scope</th><th>If it breaks</th></tr></thead>
+<tbody>
+<tr><td>SessionStart</td><td><code>inline</code></td><td>Warns: No context file found in this project.</td><td>global</td><td></td></tr>
+<tr><td>SessionStart</td><td><code>session-context.sh</code></td><td>In a deployable project, injects its handoff file and the ship, handoff and cleanup routine.</td><td>global</td><td></td></tr>
+<tr><td>SessionStart <small>startup</small></td><td><code>inline</code></td><td>Runs aws agent-toolkit update-skill</td><td>global</td><td></td></tr>
+<tr><td>InstructionsLoaded</td><td><code>instructions-loaded.sh</code></td><td>Records which instruction files actually reached context.</td><td>global</td><td></td></tr>
+<tr><td>PreToolUse <small>Task|Agent</small></td><td><code>subagent-guard.sh</code></td><td>Denies an Agent/Task spawn with no subagent_type.</td><td>global</td><td>blocks</td></tr>
+<tr><td>PreToolUse <small>mcp__playwright__.*</small></td><td><code>no-shared-browser-for-agents.sh</code></td><td>Denies the shared Playwright browser to subagents.</td><td>global</td><td>blocks</td></tr>
+<tr><td>PreToolUse <small>Bash</small></td><td><code>piped-gate.py</code></td><td>A git commit, merge or push is never gated on a pipe's status.</td><td>global</td><td>blocks</td></tr>
+<tr><td>PreToolUse <small>Edit|Write|NotebookEdit</small></td><td><code>task-claim.py</code></td><td>One session per task.</td><td>global</td><td>blocks</td></tr>
+<tr><td>PreToolUse <small>Agent|Task|Write|Edit</small></td><td><code>brief_guard.py</code></td><td>Refuses a new research brief until the existing ones were checked.</td><td>global</td><td>blocks</td></tr>
+<tr><td>PreToolUse <small>*</small></td><td><code>spend.py</code></td><td>Keep unattended runs from eating the weekly limit.</td><td>global</td><td></td></tr>
+<tr><td>PostToolUse <small>Write|Edit|Bash</small></td><td><code>progress-cap.sh</code></td><td>Fires the moment any docs/progress.md goes over its cap (50, or the "under N lines" its header declares).</td><td>global</td><td></td></tr>
+<tr><td>PostToolUse <small>mcp__claude-in-chrome__.*</small></td><td><code>chrome-wake.sh</code></td><td>When a Chrome tool finds no extension connected, wakes the extension and has Claude retry.</td><td>global</td><td></td></tr>
+<tr><td>PostToolUseFailure <small>mcp__claude-in-chrome__.*</small></td><td><code>chrome-wake.sh</code></td><td>When a Chrome tool finds no extension connected, wakes the extension and has Claude retry.</td><td>global</td><td></td></tr>
+<tr><td>Stop</td><td><code>handoff-reminder.sh</code></td><td>Remind the model to write the session handoff before finishing.</td><td>project</td><td></td></tr>
+<tr><td>SessionStart</td><td><code>skill-drift.sh</code></td><td>Warn only when a registered skill has drifted from its source.</td><td>project</td><td></td></tr>
+<tr><td>SessionStart <small>compact</small></td><td><code>compact-restore.sh</code></td><td>Re-inject the working state that compaction drops.</td><td>project</td><td></td></tr>
+<tr><td>SessionEnd</td><td><code>session-cleanup.sh</code></td><td>Run the cleanup that was previously a "MANDATORY" prose rule.</td><td>project</td><td></td></tr>
+<tr><td>PreToolUse <small>Bash</small></td><td><code>dangerous-bash.sh</code></td><td>Blocks destructive bash patterns before execution</td><td>project</td><td>blocks</td></tr>
+<tr><td>PreToolUse <small>Bash</small></td><td><code>no-manual-ship.sh</code></td><td>Deny pushing or committing by hand.</td><td>project</td><td>blocks</td></tr>
+<tr><td>PreToolUse <small>Bash</small></td><td><code>no-cd-into-app.sh</code></td><td>A root session may not `cd` into an app folder.</td><td>project</td><td>blocks</td></tr>
+<tr><td>PreToolUse <small>Edit|Write|NotebookEdit</small></td><td><code>app-scope.sh</code></td><td>An app-scoped session may not write outside its own app.</td><td>project</td><td>blocks</td></tr>
+</tbody></table></div>
+<!-- /gen:hooks -->
+      <h3>MCP servers <span class="gen">live</span></h3>
+      <p>Pinned to a release at least two weeks old; <code>@latest</code> runs whatever was published that morning, unread.</p>
+<!-- gen:mcp -->
+<div class="tbl"><table>
+<thead><tr><th>Server</th><th>Scope</th><th>Version</th></tr></thead>
+<tbody>
+<tr><td><code>github</code></td><td>user</td><td>remote</td></tr>
+<tr><td><code>context7</code></td><td>user</td><td><code>4.1.1</code></td></tr>
+<tr><td><code>aws-mcp</code></td><td>user</td><td>⚠ @latest (unpinned)</td></tr>
+<tr><td><code>playwright</code></td><td>project</td><td><code>0.0.83</code></td></tr>
+</tbody></table></div>
+<!-- /gen:mcp -->
+      <h3>Built-in commands we use</h3>
+      <div class="tbl"><table>
+        <thead><tr><th>Command</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><td><code>/plan</code></td><td>Plan mode: research, propose, wait for approval. Start non-trivial work here.</td></tr>
+          <tr><td><code>/subtask</code> · <code>/tasks</code></td><td>Hand a side task to a subagent that reports back here · list background tasks.</td></tr>
+          <tr><td><code>/fork</code></td><td>Copy the conversation into a new background session.</td></tr>
+          <tr><td><code>/run</code></td><td>Launch the project's app to see a change working.</td></tr>
+          <tr><td><code>/code-review</code> · <code>/security-review</code> · <code>/simplify</code></td><td>Review the current diff for bugs · for security · for needless complexity.</td></tr>
+          <tr><td><code>/loop</code> · <code>/schedule</code></td><td>Repeat a prompt on an interval · scheduled cloud agents.</td></tr>
+          <tr><td><code>/init</code></td><td>Generates a starter <code>CLAUDE.md</code>; it does not verify one.</td></tr>
+        </tbody>
+      </table></div>
+      <p>Permission modes, in order: <code>plan</code> to start non-trivial work, <code>acceptEdits</code> to build, <code>auto</code> once steady. If auto mode's safety classifier is down, Bash calls fail: switch to <code>acceptEdits</code> after one retry.</p>
+    </section>
 
-      <div class="btn-row" style="margin-bottom: 28px;">
-        <a href="files/EFFICIENCY.md" download class="btn btn-primary">↓ Download EFFICIENCY.md</a>
-      </div>
-
-      <h3>Advice that has gone stale</h3>
-      <div class="table-wrap">
-        <table class="files-table prose">
-          <thead><tr><th>Old advice</th><th>Current position</th></tr></thead>
-          <tbody>
-            <tr><td>"Add <em>double-check your work</em>"</td><td>Delete it. Current models verify their own work; the leftover instruction causes over-verification — more tokens, more latency, no benefit.</td></tr>
-            <tr><td>"Say <em>think step by step</em> and list the steps"</td><td>Prefer general over prescriptive. "Think thoroughly" usually beats a hand-written plan, because the model's own reasoning often exceeds what you would have prescribed.</td></tr>
-            <tr><td>"Tell it what <em>not</em> to do"</td><td>Say what to do instead. Positive examples beat prohibitions.</td></tr>
-            <tr><td>"Longer instructions are safer"</td><td>A bloated <code>CLAUDE.md</code> causes Claude to ignore your actual instructions.</td></tr>
-            <tr><td>"If in doubt, use [tool]"</td><td>Causes tool overtriggering. Say <em>when</em> to use a tool, not how eager to be.</td></tr>
-            <tr><td>"Prefill the assistant turn to force a format"</td><td>No longer supported on current models — it is a hard API error. Use structured outputs.</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p><strong>The cheapest fix available:</strong> grep your own <code>CLAUDE.md</code>, skills and agent files for "double-check", "verify your", "make sure to check" and "think step by step", and delete those lines. Fewer input tokens, fewer output tokens, lower latency, same or better quality.</p>
-
-      <h3>What actually works</h3>
-      <ul>
-        <li><strong>Give the reason with the rule.</strong> Explaining why helps Claude generalise to cases you did not anticipate.</li>
-        <li><strong>Examples beat description.</strong> Three to five relevant, diverse examples steer format and tone better than any amount of prose.</li>
-        <li><strong>Long inputs: material at the top, question at the bottom.</strong> For very large inputs, putting the question last can improve quality substantially. Most people do this backwards.</li>
-        <li><strong>Put the role in the system prompt</strong>, not the user turn. Even one sentence helps.</li>
-        <li><strong>Write specific prompts.</strong> "Improve this codebase" triggers broad scanning. "Add input validation to the login function in auth.ts" does not.</li>
-        <li><strong>Give verification targets</strong> — a test case, expected output, a screenshot to match. Self-verifiable work catches its own errors instead of costing a correction round-trip.</li>
+    <section id="research">
+      <h2>Research</h2>
+      <p class="src">Checked 2026-11-30 against <code>research-practice.md</code> and <code>Library/README.md</code>.</p>
+      <ul class="rules">
+        <li><b>Look first:</b> <code>python3 Library/find.py "&lt;question&gt;"</code>. <span class="why">Read the card (~40 lines); open the brief only if the card doesn't answer; search the web only for what is newer. Briefs carried 84% of key facts against 45% for live web research, and a card 82% at a third of the cost (<code>brief-value-test/RESULTS.md</code>, Final table).</span></li>
+        <li><b>Never start a brief before checking what exists.</b> <span class="why">Extend one when it fits. A hook refuses a new brief without the check.</span></li>
+        <li><b><code>/research</code> runs the whole process:</b> <span class="why">look up, gather, script the quote check, peer and adversarial review, spot-check, record.</span></li>
+        <li><b>The commonest failure:</b> <span class="why">the source is real and on-topic and does not contain the claim. HTTP 200 proves nothing; fetch the text and find the quote. Retracted and corrected papers pass every other check.</span></li>
+        <li><b>Three verdicts:</b> <span class="why">PASS, FAIL, UNCHECKED. UNCHECKED is not a pass.</span></li>
+        <li><b>Cite by filename plus claim id</b> <span class="why">(<code>haiku-5-5.md#2</code>), the way this page does.</span></li>
       </ul>
+    </section>
 
-      <h3>The prompt cache</h3>
-      <p>The cache matches on the <strong>prefix</strong> — the start of the request — and the match is exact. A change anywhere in the prefix recomputes everything after it. There is no per-file or per-segment caching. Two things are part of the cache key without appearing anywhere in the prompt text: <strong>the model</strong> and <strong>the effort level</strong>.</p>
-      <div class="table-wrap">
-        <table class="files-table prose">
-          <thead><tr><th>Invalidates the whole cache</th><th>Does not</th></tr></thead>
-          <tbody>
-            <tr>
-              <td>Switching model · changing effort level · turning on fast mode · connecting or disconnecting an MCP server whose tools load into the prefix · denying an entire tool by bare name · upgrading Claude Code</td>
-              <td>Invoking skills and commands · spawning a subagent · hooks · editing repo files · editing <code>CLAUDE.md</code> · changing permission mode · <code>/rewind</code></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="callout">
-        <div class="callout-label">The one habit that matters most</div>
-        <p>Choose your model and effort level <strong>at the start of a session</strong>, then leave them alone. Dropping to a cheaper model or lower effort mid-session to save money is a full cache miss: it recomputes the entire conversation, and usually costs more than it saves.</p>
-      </div>
-      <p>Cache lifetime depends on how you authenticate: roughly an hour on a Claude subscription, five minutes on an API key or a cloud provider. On a subscription, the widely repeated "batch everything, never take a break" rule does not apply — normal breaks are fine.</p>
-
-      <h3>Where the money goes</h3>
-      <ul>
-        <li><code>/clear</code> between unrelated tasks. Stale context is re-sent on <em>every</em> subsequent message.</li>
-        <li>Right-size the model. A mid-tier model handles most coding; reserve the largest for architecture and multi-step reasoning.</li>
-        <li>Delegate verbose operations — test runs, log processing, doc fetching — to <a href="#subagents">subagents</a>, so the raw output stays in their window.</li>
-        <li>Move procedures out of <code>CLAUDE.md</code> and into <a href="#skills">skills</a>. <code>CLAUDE.md</code> bills every turn; a skill body bills only when invoked.</li>
-        <li>Use <a href="#hooks">hooks</a> to preprocess output before Claude ever sees it.</li>
-        <li>Use plan mode for complex tasks. It prevents the expensive rework that follows a wrong initial direction. Skip planning when you could describe the diff in one sentence.</li>
+    <section id="shipping">
+      <h2>Shipping &amp; safety</h2>
+      <p class="src">Checked 2026-11-30 against the project and global <code>CLAUDE.md</code>.</p>
+      <ul class="rules">
+        <li><b>One way to ship:</b> <code>./publish.sh &lt;project&gt; "message"</code>. <span class="why">It stages, runs the project's own check, runs an AI pre-ship review, then commits, pushes and deploys. A hook refuses a hand-made commit or push. A review FLAG is information: it has caught real defects.</span></li>
+        <li><b>Worktrees branch from local HEAD.</b> <span class="why">Unpushed commits come along; uncommitted edits do not, so commit what the agent needs first. Merge back with <code>git merge --squash worktree-&lt;name&gt;</code> and check <code>git diff main..worktree-&lt;name&gt; --stat</code> for unexpected deletions.</span></li>
+        <li><b>Every worktree agent ends with a Shipping Status block:</b> <span class="why">committed, pushed, deployed, ship script used. Never assume a merge happened.</span></li>
+        <li><b>Handoff:</b> <span class="why">overwrite <code>docs/progress.md</code>, under 50 lines, measured with <code>wc -l</code>. A hook reports the overage.</span></li>
+        <li><b>Mistakes ledger:</b> <span class="why">log in <code>MISTAKES.md</code> the turn a mistake is diagnosed (Broke / Why / Fix / Count). If a diff could reveal it, add a <code>REVIEW.md</code> line for the pre-ship review. On the third repeat it becomes a hard rule plus a hook.</span></li>
+        <li><b>New projects:</b> <code>/new-project</code> <span class="why">scaffolds from the template and finishes on a passing <code>check.sh</code>.</span></li>
+        <li><b>Interfaces:</b> <code>/ui-check</code> <span class="why">walks the states nobody draws (empty, loading, error, too much, disabled), and</span> <code>/reference-check</code> <span class="why">compares with the thing we copy before the owner tests it.</span></li>
       </ul>
-      <p><strong>The single best health metric</strong> is the ratio of cache reads to cache writes — cache reads bill at roughly a tenth of the standard input rate. If cache creation stays high turn after turn, something in your prefix keeps changing.</p>
     </section>
 
-    <!-- TEMPLATES -->
-    <section class="doc-section" id="templates">
-      <h2 class="section-title">Templates</h2>
-      <p class="section-lead">Drop-in starting points. Each is a plain markdown file — read it, cut what does not apply, keep the rest short.</p>
-
-      <div class="templates-grid">
-        <div class="template-card">
-          <div class="template-name">Native agent definition</div>
-          <div class="template-tags">.claude/agents/ format · tools · model · effort · auto-delegation · global or per-project</div>
-          <div class="btn-row">
-            <a href="files/CLAUDE.agent-definition.md" download class="btn btn-primary">↓ Download</a>
-          </div>
-        </div>
-
-        <div class="template-card">
-          <div class="template-name">AGENTS.md</div>
-          <div class="template-tags">Cross-tool standard · commands · structure · code style · boundaries</div>
-          <div class="btn-row">
-            <a href="files/AGENTS.md.template" download class="btn btn-primary">↓ Download</a>
-          </div>
-        </div>
-
-        <div class="template-card">
-          <div class="template-name">Project context</div>
-          <div class="template-tags">Persona · required roles · architecture · current state · open questions</div>
-          <div class="btn-row">
-            <a href="files/CONTEXT.template.md" download class="btn btn-primary">↓ Download</a>
-          </div>
-        </div>
-
-        <div class="template-card">
-          <div class="template-name">WordPress dev bot</div>
-          <div class="template-tags">Underscores + Tailwind · local dev · pure PHP templates · junior-coder role</div>
-          <div class="btn-row">
-            <a href="files/CLAUDE.wordpress-tw.md" download class="btn btn-primary">↓ Download</a>
-          </div>
-        </div>
-
-        <div class="template-card">
-          <div class="template-name">Security review bot</div>
-          <div class="template-tags">Static HTML · deploy scripts · OWASP Top 10 · read-only audit mode</div>
-          <div class="btn-row">
-            <a href="files/CLAUDE.security-review.md" download class="btn btn-primary">↓ Download</a>
-          </div>
-        </div>
-
-        <div class="template-card">
-          <div class="template-name">Prompt engineer bot</div>
-          <div class="template-tags">Any domain · sequential intake · expert team assembly · anti-hallucination</div>
-          <div class="btn-row">
-            <a href="files/CLAUDE.prompt-engineer.md" download class="btn btn-primary">↓ Download</a>
-          </div>
-        </div>
-
-        <div class="template-card">
-          <div class="template-name">Persona builder bot</div>
-          <div class="template-tags">Expert team assembly · collaboration patterns · domain-agnostic · role selection</div>
-          <div class="btn-row">
-            <a href="files/CLAUDE.persona-builder.md" download class="btn btn-primary">↓ Download</a>
-          </div>
-        </div>
-
-        <div class="template-card">
-          <div class="template-name">Session checkpoint</div>
-          <div class="template-tags">Active task · files changed · blockers · next action — pairs with the SessionStart hook</div>
-          <div class="btn-row">
-            <a href="files/progress.md" download class="btn btn-primary">↓ Download</a>
-          </div>
-        </div>
-      </div>
+    <section id="templates">
+      <h2>Templates</h2>
+      <p class="src">Kept because the estate still uses them; checked 2026-11-30.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>File</th><th>For</th></tr></thead>
+        <tbody>
+          <tr><td><a href="files/MULTIAGENT.md"><code>MULTIAGENT.md</code></a></td><td>The full multi-agent decision guide the global <code>CLAUDE.md</code> points to.</td></tr>
+          <tr><td><a href="files/CLAUDE.agent-definition.md"><code>CLAUDE.agent-definition.md</code></a></td><td>A subagent definition with model and effort in its frontmatter.</td></tr>
+          <tr><td><a href="files/CONTEXT.template.md"><code>CONTEXT.template.md</code></a></td><td>A project's <code>_SYSTEM/CONTEXT.md</code>.</td></tr>
+          <tr><td><a href="files/progress.md"><code>progress.md</code></a></td><td>The handoff file, under 50 lines.</td></tr>
+        </tbody>
+      </table></div>
+      <p>A machine-readable copy of this page is at <a href="llms.txt"><code>llms.txt</code></a>.</p>
     </section>
-
-    <!-- WORKFLOW -->
-    <section class="doc-section" id="workflow">
-      <h2 class="section-title">One Operator's Workflow</h2>
-      <p class="section-lead">How I actually run this day to day — one operator's setup, not requirements.</p>
-      <p>Everything above is meant to be true for anyone. The rest is not: worktree agent choreography, a session handoff ritual, a fixed agent roster, deploy ownership rules, the reporting block agents have to end with. It works well, and it is worth reading if you are building a routine of your own — but none of it is something Claude Code requires, and copying it wholesale into a different setup is how good ideas become cargo cult.</p>
-      <p>It is written up separately and labelled as opinion.</p>
-      <div class="btn-row">
-        <a href="workflow/" class="btn btn-primary">Read the personal runbook →</a>
-        <a href="files/MULTIAGENT.md" download class="btn btn-outline">↓ MULTIAGENT.md</a>
-      </div>
-    </section>
-
-    <!-- ALL FILES -->
-    <section class="doc-section" id="files">
-      <h2 class="section-title">All Files</h2>
-      <p class="section-lead">Everything published here, with direct download links.</p>
-      <div class="table-wrap">
-        <table class="files-table">
-          <thead>
-            <tr><th>File</th><th>Description</th><th></th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>EFFICIENCY.md</td>
-              <td>Prompting and token economics — stale prompting advice, how the cache works and what invalidates it, /rewind vs /compact vs /clear, cutting token use</td>
-              <td><a href="files/EFFICIENCY.md" download class="btn btn-outline btn-sm">↓</a></td>
-            </tr>
-            <tr>
-              <td>MULTIAGENT.md</td>
-              <td>Multiagent decision guide — complexity ladder, delegation patterns, worktree recovery, agent chaining</td>
-              <td><a href="files/MULTIAGENT.md" download class="btn btn-outline btn-sm">↓</a></td>
-            </tr>
-            <tr>
-              <td>FIRST-SESSION.md</td>
-              <td>Paste into Claude Code and say "read this and follow it" — walks you through creating global rules and installing skills interactively</td>
-              <td><a href="files/FIRST-SESSION.md" download class="btn btn-outline btn-sm">↓</a></td>
-            </tr>
-            <tr>
-              <td>ONBOARDING.md</td>
-              <td>Reference guide — skills table, templates, subagent safety, quickstart. Readable in Claude Code or any AI chat.</td>
-              <td><a href="files/ONBOARDING.md" download class="btn btn-outline btn-sm">↓</a></td>
-            </tr>
-            <tr>
-              <td>install-skills.sh</td>
-              <td>Self-contained installer — registers the third-party caveman plugin and writes this hub's four skills. No repository clone required.</td>
-              <td><a href="files/install-skills.sh" download class="btn btn-outline btn-sm">↓</a></td>
-            </tr>
-            <tr>
-              <td>CLAUDE.agent-definition.md</td>
-              <td>Subagent definition template — .claude/agents/ format with tools, model, effort, and auto-delegation description</td>
-              <td><a href="files/CLAUDE.agent-definition.md" download class="btn btn-outline btn-sm">↓</a></td>
-            </tr>
-            <tr>
-              <td>AGENTS.md.template</td>
-              <td>AGENTS.md standard template — cross-tool. Commands, structure, code style, git workflow, boundaries.</td>
-              <td><a href="files/AGENTS.md.template" download class="btn btn-outline btn-sm">↓</a></td>
-            </tr>
-            <tr>
-              <td>CONTEXT.template.md</td>
-              <td>Project context template — persona, roles, collaboration pattern, architecture, current state</td>
-              <td><a href="files/CONTEXT.template.md" download class="btn btn-outline btn-sm">↓</a></td>
-            </tr>
-            <tr>
-              <td>BOT_RULES.md</td>
-              <td>Hard rules template — worktree safety, agent reporting, deploy ownership, self-cleanup</td>
-              <td><a href="files/BOT_RULES.md" download class="btn btn-outline btn-sm">↓</a></td>
-            </tr>
-            <tr>
-              <td>SESSION_CHECKLIST.md</td>
-              <td>Session checklist — start, during, and end-of-session steps</td>
-              <td><a href="files/SESSION_CHECKLIST.md" download class="btn btn-outline btn-sm">↓</a></td>
-            </tr>
-            <tr>
-              <td>progress.md</td>
-              <td>Session checkpoint template — active task state written at session end, read at session start</td>
-              <td><a href="files/progress.md" download class="btn btn-outline btn-sm">↓</a></td>
-            </tr>
-            <tr>
-              <td>CLAUDE.wordpress-tw.md</td>
-              <td>Bot template — WordPress + Tailwind development</td>
-              <td><a href="files/CLAUDE.wordpress-tw.md" download class="btn btn-outline btn-sm">↓</a></td>
-            </tr>
-            <tr>
-              <td>CLAUDE.security-review.md</td>
-              <td>Bot template — read-only security audit mode</td>
-              <td><a href="files/CLAUDE.security-review.md" download class="btn btn-outline btn-sm">↓</a></td>
-            </tr>
-            <tr>
-              <td>CLAUDE.prompt-engineer.md</td>
-              <td>Bot template — five-phase prompt design for any domain</td>
-              <td><a href="files/CLAUDE.prompt-engineer.md" download class="btn btn-outline btn-sm">↓</a></td>
-            </tr>
-            <tr>
-              <td>CLAUDE.persona-builder.md</td>
-              <td>Bot template — expert team assembly for any domain</td>
-              <td><a href="files/CLAUDE.persona-builder.md" download class="btn btn-outline btn-sm">↓</a></td>
-            </tr>
-            <tr>
-              <td>setup.sh</td>
-              <td><strong>Windows only</strong> (Git Bash), <strong>and it must live inside a repo that already has <code>.agents/skills/</code></strong> — the junctions it creates point at siblings of the script, so a standalone download fails at the link step, after the config files have been written. It refuses to run on macOS or Linux. On any platform, install-skills.sh plus a hand-written CLAUDE.md is the portable equivalent.</td>
-              <td><a href="files/setup.sh" download class="btn btn-outline btn-sm">↓</a></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="callout">
-        <div class="callout-label">Notes</div>
-        <p><strong>setup.sh is Windows only.</strong> It writes into <code>~/.claude/</code>, so back up an existing <code>settings.json</code> and <code>CLAUDE.md</code> before running it. On macOS and Linux, install-skills.sh plus a hand-written <code>CLAUDE.md</code> is the equivalent, and is what the rest of this guide assumes.</p>
-        <p>A machine-readable index of this hub is at <a href="llms.txt">llms.txt</a>.</p>
-      </div>
-    </section>
-
-    <footer>Publicly readable and reusable · deliberately not search-indexed · AI Hub</footer>
-
   </main>
 
   <script>
-    function copyTrigger(trigger, btn) {
-      navigator.clipboard.writeText(trigger).then(() => {
-        const orig = btn.textContent;
-        btn.textContent = '✓';
-        btn.classList.add('copied');
-        setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1500);
-      }).catch(() => {});
-    }
-
-    // Install tab switcher
-    document.querySelectorAll('.install-tab').forEach(tab => {
-      tab.addEventListener('click', () => {
-        document.querySelectorAll('.install-tab').forEach(t => t.classList.remove('active'));
-        document.querySelectorAll('.install-panel').forEach(p => p.classList.remove('active'));
-        tab.classList.add('active');
-        document.getElementById(tab.dataset.target).classList.add('active');
+    document.querySelectorAll('table').forEach(function (t) {
+      var heads = [].map.call(t.querySelectorAll('th'), function (th) { return th.textContent; });
+      t.querySelectorAll('tbody tr').forEach(function (tr) {
+        [].forEach.call(tr.children, function (td, i) { if (heads[i]) td.setAttribute('data-label', heads[i]); });
       });
     });
-
-    // Mobile nav
-    const sidebar = document.getElementById('sidebar');
-    const navToggle = document.getElementById('navToggle');
-    navToggle.addEventListener('click', () => {
-      const open = sidebar.classList.toggle('nav-open');
-      navToggle.setAttribute('aria-expanded', String(open));
-    });
-
-    // Sidebar active nav highlighting on scroll
-    const navLinks = document.querySelectorAll('.nav-link');
-    navLinks.forEach(l => l.addEventListener('click', () => {
-      sidebar.classList.remove('nav-open');
-      navToggle.setAttribute('aria-expanded', 'false');
-    }));
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          navLinks.forEach(l => l.classList.remove('active'));
-          const link = document.querySelector('.nav-link[href="#' + entry.target.id + '"]');
-          if (link) link.classList.add('active');
-        }
-      });
-    }, { rootMargin: '-20% 0px -70% 0px' });
-
-    document.querySelectorAll('.doc-section').forEach(s => observer.observe(s));
   </script>
+  <footer>Rebuild the live tables: <code>python3 apps/Hub/tools/build_ai.py</code>. The hub's ship check fails while they are stale.</footer>
 </body>
 </html>

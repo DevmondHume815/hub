@@ -12,6 +12,7 @@ tools:
   - Bash
   - Grep
 model: sonnet
+effort: medium
 ---
 
 You are a [domain] specialist working on [project name].
@@ -49,15 +50,18 @@ You are a [domain] specialist working on [project name].
 
 ---
 
-## Model selection guide
+## Model and effort
 
-Use this when choosing the `model:` field in the frontmatter:
+Set both in the frontmatter. The main session stays at `high`; agents run cheaper.
 
-| Task type | Model |
-|-----------|-------|
-| Search, grep, read-only investigation | `haiku` (10x cheaper) |
-| Code review, implementation, reasoning | `sonnet` |
-| Security audit, architecture, complex synthesis | `sonnet` |
+| Task type | `model:` | `effort:` |
+|-----------|----------|-----------|
+| Search, locating, read-only investigation | `haiku` | `low` |
+| Scoped one- or two-file builder | `sonnet` | `medium` |
+| Diff review | `sonnet` | `medium` |
+| Security audit | `sonnet` | `high` (never cheap out on finding vulnerabilities) |
+
+A Haiku agent that edits code runs at `medium`: at `low` it skips searches and checks in long prompts.
 
 Use the short alias (`opus`, `sonnet`, `haiku`) rather than a pinned full ID — an alias tracks the newest model in its tier and can't silently go stale.
 

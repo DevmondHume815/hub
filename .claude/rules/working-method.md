@@ -3,7 +3,9 @@
 Canonical source. Do not edit copies of this file; edit here.
 Registered into every project on a machine via a symlink at `~/.claude/rules/working-method.md`.
 Every rule carries its source inline, because a rule whose reasoning you cannot reach is one that
-gets ignored.
+gets ignored. Family: `research-practice.md` (how to know), `plain-english.md` (how to say it),
+`interface-practice.md` (how to build what someone looks at), `owner-study.md` (how to work with
+the owner).
 
 - **Mark the guess; don't silently fill the gap.** Guessing is not carelessness — it is the
   scoring-optimal move, because a complete confident answer is rewarded in the moment and "I don't

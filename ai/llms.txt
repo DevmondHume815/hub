@@ -1,43 +1,173 @@
-# llms.txt
-# AI Hub — Claude Code reference documentation
-# Publicly readable and reusable. Deliberately not search-indexed (see robots.txt) —
-# that is a choice about crawlers, not a restriction on people or on you.
+# AI Hub — llms.txt
+# Plain-text copy of index.html, written by build_ai.py. Edit the page, not this.
 
-## What's here
-- A generic Claude Code guide: install, permission modes and sandboxing, CLAUDE.md,
-  context management, skills, subagents, hooks, MCP and plugins, built-in review skills,
-  and token efficiency
-- Downloadable markdown templates (CLAUDE.md variants, AGENTS.md, agent definitions,
-  project context, session checkpoint)
-- A self-contained installer for this hub's slash-command skills
-- A separately-labelled personal runbook — one operator's workflow, explicitly not a requirement
+## Method
+Checked 2026-11-30 against working-method.md and the global CLAUDE.md.
+- Predict before you run a check. Match confirms, mismatch is information. The one rule here with a controlled trial behind it (Buçinca, Malaya & Gajos, CSCW 2021).
+- Mark the guess [unverified]. A confident complete answer is the score-optimal move for a model, so a guess has to be made visible (Kalai et al., arXiv 2509.04664, 2025).
+- Run something instead of re-reading. Self-correction without outside feedback can make answers worse (Huang et al., ICLR 2024). Never add "double-check your work" to a prompt.
+- Prove a guard fires. Create the condition it catches and watch it catch it; adopting a checklist and it working are different events (Urbach et al., NEJM 2014).
+- A noisy guard is worse than none. False alarms get safeguards switched off (Parasuraman & Riley 1997). Reviewers flag only what affects correctness or the stated requirements.
+- Rules that must hold go in hooks. CLAUDE.md is advisory; a hook runs every time (top-teams-claude-code-2026-11.md#V8).
+- Show the command and its output. Developers measurably slower with AI believed they were faster (METR 2025).
+- A guess made twice in the same shape needs a checker. check_docs.py exists because we once documented two slash commands that do not exist.
+- Attempt first. "I can't" is said only after an attempt failed, with the failure quoted.
+- Ask before anything destructive or outward-facing. Deletions are moved to the machine's one _TRASH/<date>/, never removed.
+- Corrected twice on the same thing: /clear and rewrite the prompt. A clean session with a better prompt beats a long one carrying corrections.
 
-## What's not here
-- Credentials, API keys, server details, or private infrastructure
-- Project-specific deployment configurations
-- Any personally identifiable information
+### Rule files loaded in every project
+Rule file | Covers
+interface-practice.md | Interface practice — how not to ship a broken screen
+owner-study.md | Owner study — learn how the owner thinks, and help them think better
+plain-english.md | Plain English — say it the way a person would say it
+research-practice.md | Research practice — verifying claims about anything
+working-method.md | Working method — evidence over effort
 
-## Pages
-/hub/ai/ — the public guide (index)
-/hub/ai/workflow/ — personal runbook: one operator's workflow, labelled as opinion, not requirements
+## Models & effort
+Checked 2026-11-30 against the global CLAUDE.md ("Effort · Mode · Model") and the briefs cited.
 
-## Files
-/hub/ai/files/EFFICIENCY.md — Prompting and token economics: prompting advice that is now wrong, how prompt caching works and what invalidates it, /rewind vs /compact vs /clear, cutting token use
-/hub/ai/files/MULTIAGENT.md — Multiagent workflow decision guide: complexity ladder, delegation patterns, worktree recovery, agent chaining
-/hub/ai/files/ONBOARDING.md — Getting started reference guide
-/hub/ai/files/FIRST-SESSION.md — Interactive setup guide (paste into Claude Code and follow it)
-/hub/ai/files/BOT_RULES.md — Hard rules template for project bots (worktree safety, agent reporting, deploy ownership, self-cleanup)
-/hub/ai/files/SESSION_CHECKLIST.md — Session management checklist (start / during / end)
-/hub/ai/files/CONTEXT.template.md — Project context template (persona, roles, architecture, current state)
-/hub/ai/files/progress.md — Session checkpoint template
-/hub/ai/files/CLAUDE.agent-definition.md — Subagent definition template (.claude/agents/ format: tools, model, effort)
-/hub/ai/files/AGENTS.md.template — AGENTS.md standard template (cross-tool)
-/hub/ai/files/CLAUDE.wordpress-tw.md — Bot template: WordPress + Tailwind dev
-/hub/ai/files/CLAUDE.security-review.md — Bot template: read-only security audit mode
-/hub/ai/files/CLAUDE.prompt-engineer.md — Bot template: prompt design
-/hub/ai/files/CLAUDE.persona-builder.md — Bot template: expert team assembly
-/hub/ai/files/install-skills.sh — Self-contained installer for this hub's slash-command skills; also registers the third-party caveman plugin (github.com/JuliusBrussee/caveman — not an Anthropic product)
-/hub/ai/files/setup.sh — New machine installer. Windows / Git Bash only AND must run from inside a repo that already has .agents/skills/. Writes ~/.claude config + skill junctions. Prefer install-skills.sh, which is portable and needs no repo.
+### Current settings
+Setting | Value | Why
+Model | opus | Set at session start; the model is part of the cache key.
+Effort | high | Main thread. Subagents set their own in frontmatter.
+Compaction window | 300,000 tokens | Auto-compacts about 33k tokens before this.
+Output style | Learning |
+Worktree base | head | head: worktrees carry unpushed commits.
+Plugins | ponytail |
 
-## Usage
-Freely read, reference, and reuse. Attribution appreciated but not required.
+### Which model
+Work | Model | Why
+Daily driver | /model opus | Start with the latest Opus; move up only when Opus at higher effort still falls short (top-teams-claude-code-2026-11.md#V7).
+Build-heavy session | /model opusplan | Opus plans, Sonnet carries out the plan.
+Frontier one-off | /model fable | Then /model opus again, or every later session inherits it.
+Session that truly needs 1M context | /model opus[1m] | One session only. With 1M, auto-compaction waited until ~700k and sessions peaked at 760k (measured 2026-09-14).
+Locating, routing, extraction | Haiku (agent frontmatter) | Built for "classification, routing, extraction, and subagent tasks" (haiku-5-5.md#2). Review, security and research stay on Sonnet or Opus.
+
+### Effort ladder
+Level | For
+low | Search, locating, mechanical renames and formats.
+medium | Scoped one- or two-file builders, diff review.
+high | Main thread: planning, multi-file work, debugging. Most of the capability gain is already present here (top-teams-claude-code-2026-11.md#V1).
+xhigh | Genuinely hard cross-repo or long agentic sessions.
+max | Frontier one-offs only; it overthinks structured work.
+Keep the main thread at high and push cheap work to cheaper subagents: lowering main-thread effort produces shallow first passes and rework. For one hard turn, put ultrathink in the prompt instead of changing effort.
+
+## Context & cost
+Checked 2026-11-30 against token-economics.md (built from the official docs) and the global CLAUDE.md ("Token Budget Awareness").
+- Context size is the cost. Every turn re-sends the conversation; a subagent's file dumps stay in its own context.
+- The prompt cache lasts 1 hour on a subscription. Normal breaks are free. It drops to 5 minutes only past plan limits, on usage credits.
+- Set model and effort at the start. Both are part of the cache key: /model, /effort or /fast mid-session recomputes the whole conversation.
+- Also resets the cache: an MCP server whose tools load into the prompt (deferred ones don't), a plugin that brings one, denying a whole tool by bare name, a Claude Code upgrade. Skills, commands, agents, hooks, output style and permission mode never do.
+- Editing CLAUDE.md mid-session does nothing until /clear, /compact or a restart.
+- Abandon a path with /rewind (cheapest: that prefix is already cached; it only tracks Claude's own file edits, so it is not git). Switch tasks with /clear (free). One long task overflowing: /compact focus on X at a natural break.
+- Compaction has one setting: the compaction window in the settings table above. Measure before lowering it.
+- Diagnose before guessing: /context (what fills the window), /usage (cost; flags anything at 10% or more), /status (model, effort, context %).
+- Delegate for volume, not trivia. A subagent gets no cache hit on its first call. Parallel multi-agent work costs about 15× the tokens of chat, so the default is one session plus subagents.
+- Keep CLAUDE.md short (under ~200 lines, top-teams-claude-code-2026-11.md#V13). Context files raised inference cost by over 20% without reliably improving success (#V16). Procedures belong in skills, which load only when used.
+- Plan limits: there is a 5-hour window and a weekly one, and weekly is the one we hit. On Max 20x the 20× applies to the 5-hour window; the weekly allowance is 10× Pro. [unverified — from our notes of claude.com/pricing, 2026-11-24]
+
+## Tools
+Tables rebuilt from the skill, agent, settings and MCP config files. The ladder was checked 2026-11-30 against the global CLAUDE.md ("Multiagent").
+
+### Which to reach for
+Job | Use
+One known file, quick answer | Main thread
+A repeatable workflow | A skill (table below)
+"Where is X", multi-file search | investigator
+One- or two-file edit, path known | general-purpose, no worktree
+Any diff before shipping | reviewer
+Auth, endpoints, input handling | security-reviewer
+Three or more files, new feature | general-purpose in a worktree
+Five or more truly independent tasks | A dynamic workflow (/workflows); expensive, confirm first
+
+### Our skills
+Skill | Does
+/champ-learn | Ingest a Pokémon Champions strategy guide (YouTube video, article, or pasted transcript) into the Champions Helper knowledge base as a validated, source-cited Team Dossier + prose entries.
+/deploy-check | Audits one project's deploy pipeline: ship script, deploy script, excludes and server paths.
+/game-start | Set up a new game, or a new major game system, the way the fastest AI-built games of 2026 were made.
+/new-project | Create a new estate project from TEMPLATE/ so it meets the project rules from its first commit.
+/persona-builder | Expert persona assembly for any prompt domain.
+/prompt-engineer | Full-service prompt design assistant.
+/reference-check | Compare our build against the thing it copies or competes with (a rival addon, the game's own UI, another guide, a native control) by running the same task in both, side by side, before the owner tests it.
+/research | The one research process, start to finish, for any subject: look up what is already known, plan the question, gather sourced claims, check every quote and retraction by script, peer review, adversarial review, spot-check, record, report.
+/security-check | Security audit of one hosted project: XSS, CSP headers, SRI, auth config, OWASP Top 10.
+/ship-review | Pre-ship code reviewer for the static HTML/CSS/JS deployment pipeline.
+/ui-check | Run the interface check loop over UI work before calling it done.
+
+### Our subagents
+Agent | Model | Effort | Does
+investigator | haiku | low | Read-only code locator.
+reviewer | sonnet | medium | Adversarial diff reviewer with fresh context — no knowledge of intent, only the code.
+security-reviewer | sonnet | high | Security-focused adversarial reviewer.
+
+### Hooks
+"Blocks" means the call is refused if the hook itself crashes or times out; without it a broken guard lets everything through.
+When | Hook | Does | Scope | If it breaks
+SessionStart | inline | Warns: No context file found in this project. | global |
+SessionStart | session-context.sh | In a deployable project, injects its handoff file and the ship, handoff and cleanup routine. | global |
+SessionStart startup | inline | Runs aws agent-toolkit update-skill | global |
+InstructionsLoaded | instructions-loaded.sh | Records which instruction files actually reached context. | global |
+PreToolUse Task|Agent | subagent-guard.sh | Denies an Agent/Task spawn with no subagent_type. | global | blocks
+PreToolUse mcp__playwright__.* | no-shared-browser-for-agents.sh | Denies the shared Playwright browser to subagents. | global | blocks
+PreToolUse Bash | piped-gate.py | A git commit, merge or push is never gated on a pipe's status. | global | blocks
+PreToolUse Edit|Write|NotebookEdit | task-claim.py | One session per task. | global | blocks
+PreToolUse Agent|Task|Write|Edit | brief_guard.py | Refuses a new research brief until the existing ones were checked. | global | blocks
+PreToolUse * | spend.py | Keep unattended runs from eating the weekly limit. | global |
+PostToolUse Write|Edit|Bash | progress-cap.sh | Fires the moment any docs/progress.md goes over its cap (50, or the "under N lines" its header declares). | global |
+PostToolUse mcp__claude-in-chrome__.* | chrome-wake.sh | When a Chrome tool finds no extension connected, wakes the extension and has Claude retry. | global |
+PostToolUseFailure mcp__claude-in-chrome__.* | chrome-wake.sh | When a Chrome tool finds no extension connected, wakes the extension and has Claude retry. | global |
+Stop | handoff-reminder.sh | Remind the model to write the session handoff before finishing. | project |
+SessionStart | skill-drift.sh | Warn only when a registered skill has drifted from its source. | project |
+SessionStart compact | compact-restore.sh | Re-inject the working state that compaction drops. | project |
+SessionEnd | session-cleanup.sh | Run the cleanup that was previously a "MANDATORY" prose rule. | project |
+PreToolUse Bash | dangerous-bash.sh | Blocks destructive bash patterns before execution | project | blocks
+PreToolUse Bash | no-manual-ship.sh | Deny pushing or committing by hand. | project | blocks
+PreToolUse Bash | no-cd-into-app.sh | A root session may not `cd` into an app folder. | project | blocks
+PreToolUse Edit|Write|NotebookEdit | app-scope.sh | An app-scoped session may not write outside its own app. | project | blocks
+
+### MCP servers
+Pinned to a release at least two weeks old; @latest runs whatever was published that morning, unread.
+Server | Scope | Version
+github | user | remote
+context7 | user | 4.1.1
+aws-mcp | user | ⚠ @latest (unpinned)
+playwright | project | 0.0.83
+
+### Built-in commands we use
+Command | Does
+/plan | Plan mode: research, propose, wait for approval. Start non-trivial work here.
+/subtask · /tasks | Hand a side task to a subagent that reports back here · list background tasks.
+/fork | Copy the conversation into a new background session.
+/run | Launch the project's app to see a change working.
+/code-review · /security-review · /simplify | Review the current diff for bugs · for security · for needless complexity.
+/loop · /schedule | Repeat a prompt on an interval · scheduled cloud agents.
+/init | Generates a starter CLAUDE.md; it does not verify one.
+Permission modes, in order: plan to start non-trivial work, acceptEdits to build, auto once steady. If auto mode's safety classifier is down, Bash calls fail: switch to acceptEdits after one retry.
+
+## Research
+Checked 2026-11-30 against research-practice.md and Library/README.md.
+- Look first: python3 Library/find.py "<question>". Read the card (~40 lines); open the brief only if the card doesn't answer; search the web only for what is newer. Briefs carried 84% of key facts against 45% for live web research, and a card 82% at a third of the cost (brief-value-test/RESULTS.md, Final table).
+- Never start a brief before checking what exists. Extend one when it fits. A hook refuses a new brief without the check.
+- /research runs the whole process: look up, gather, script the quote check, peer and adversarial review, spot-check, record.
+- The commonest failure: the source is real and on-topic and does not contain the claim. HTTP 200 proves nothing; fetch the text and find the quote. Retracted and corrected papers pass every other check.
+- Three verdicts: PASS, FAIL, UNCHECKED. UNCHECKED is not a pass.
+- Cite by filename plus claim id (haiku-5-5.md#2), the way this page does.
+
+## Shipping & safety
+Checked 2026-11-30 against the project and global CLAUDE.md.
+- One way to ship: ./publish.sh <project> "message". It stages, runs the project's own check, runs an AI pre-ship review, then commits, pushes and deploys. A hook refuses a hand-made commit or push. A review FLAG is information: it has caught real defects.
+- Worktrees branch from local HEAD. Unpushed commits come along; uncommitted edits do not, so commit what the agent needs first. Merge back with git merge --squash worktree-<name> and check git diff main..worktree-<name> --stat for unexpected deletions.
+- Every worktree agent ends with a Shipping Status block: committed, pushed, deployed, ship script used. Never assume a merge happened.
+- Handoff: overwrite docs/progress.md, under 50 lines, measured with wc -l. A hook reports the overage.
+- Mistakes ledger: log in MISTAKES.md the turn a mistake is diagnosed (Broke / Why / Fix / Count). If a diff could reveal it, add a REVIEW.md line for the pre-ship review. On the third repeat it becomes a hard rule plus a hook.
+- New projects: /new-project scaffolds from the template and finishes on a passing check.sh.
+- Interfaces: /ui-check walks the states nobody draws (empty, loading, error, too much, disabled), and /reference-check compares with the thing we copy before the owner tests it.
+
+## Templates
+Kept because the estate still uses them; checked 2026-11-30.
+File | For
+MULTIAGENT.md | The full multi-agent decision guide the global CLAUDE.md points to.
+CLAUDE.agent-definition.md | A subagent definition with model and effort in its frontmatter.
+CONTEXT.template.md | A project's _SYSTEM/CONTEXT.md.
+progress.md | The handoff file, under 50 lines.
+A machine-readable copy of this page is at llms.txt.

@@ -10,11 +10,11 @@ Reference for Claude Code sessions. Use the simplest level that works. Higher = 
 |-------|----------|-------|
 | 1. Main thread | Single known-path read, quick answer, coordinating subagents | inline |
 | 2. Skills | Repeatable workflows, slash commands | `/ship-review`, `/prompt-engineer` |
-| 3. Subagents | Locate code, 1-2 file edits, diff review | native `investigator`, `reviewer`, `security-reviewer` (cavecrew plugin as fallback) |
+| 3. Subagents | Locate code, 1-2 file edits, diff review | native `investigator`, `reviewer`, `security-reviewer`; `general-purpose` for scoped edits |
 | 4. Worktree agents | 3+ file edits, new features, cross-cutting refactors | `general-purpose` (worktree isolation) |
 | 5. Dynamic workflows | 5+ independent parallel tasks, each discrete | `/workflows` |
 
-**Rule:** Default to level 3 (subagent) for any task touching >1 file. Only go higher when scope demands it.
+**Rule:** Default to ONE session plus subagents for verbose reads. Use a subagent for tasks touching 3+ files or genuinely parallel work. Multi-agent work costs about 15× the tokens of chat, and Anthropic's widely cited multi-agent win was a research eval, so parallel agents are for research, review and competing-hypothesis debugging, not coding throughput. Two agents whose scopes touch the same file is a lost-update bug.
 
 ---
 
@@ -30,7 +30,7 @@ Claude Code supports reusable subagent blueprints stored as `.claude/agents/<nam
 | Model control | No | Yes — route cheap tasks to Haiku |
 | Context impact | Floods main thread | Output stays isolated |
 
-Native agent definitions are the recommended primary delegation system. They combine model routing (cheap models for searches) with compressed output instructions in the agent body — you get both cost routing and small tool-result payloads. Slash-command agent skills remain useful as a fallback where no native definition exists.
+Native agent definitions are the recommended primary delegation system. They combine model routing (cheap models for searches) with compressed output instructions in the agent body — you get both cost routing and small tool-result payloads. Built-in `Explore` and `general-purpose` are the fallback when no native agent fits.
 
 ### How to define an agent
 
@@ -71,7 +71,7 @@ Rule of thumb: pure locate/search = low; scoped build or diff review = medium; v
 | `security-reviewer` | OWASP / auth / access control | Read, Grep, Bash | Sonnet | high |
 | `<project>-specialist` | Project-specific context + build | Read, Edit, Write, Bash, Grep | Sonnet | medium |
 
-Place global agents in `.claude/agents/`. Place project-specific agents in `<ProjectDir>/.claude/agents/`.
+Place agents for every project in `~/.claude/agents/`; project-specific agents in `<ProjectDir>/.claude/agents/`.
 
 ### Main-thread defaults
 `effortLevel: high` + `model: opus`. Lowering main-thread effort to "save tokens" backfires: at low/medium the model scopes to the literal ask → shallow first pass → rework → higher total spend. Use `ultrathink` in a prompt for a one-off deep turn without raising the session level.
@@ -80,21 +80,21 @@ Place global agents in `.claude/agents/`. Place project-specific agents in `<Pro
 
 ## Level Decision Triggers
 
-**→ investigator** (native; cavecrew-investigator as fallback — never inline grep):
+**→ investigator** (never inline grep):
 - "where is X defined / what calls Y / list uses of Z"
 - any search touching more than one file
 - context is already mid-session or heavy
 
-**→ builder agent** (cavecrew-builder — never inline edit when scope is clear):
+**→ `general-purpose`, no worktree** (path already known):
 - ≤2 files, exact path already known
 - mechanical change: rename, config tweak, single function rewrite
 
-**→ reviewer / security-reviewer** (native; cavecrew-reviewer as fallback — never inline review):
+**→ reviewer / security-reviewer** (never inline review):
 - reviewing any diff before ship
 - auditing a file for bugs or issues
 - security-reviewer specifically before shipping auth or input-handling changes
 
-**→ general-purpose worktree** (not cavecrew):
+**→ general-purpose worktree**:
 - 3+ files
 - new feature or new file
 - cross-file refactor
@@ -153,17 +153,17 @@ Apply these at every level.
 ### Context management
 - `/clear` when switching to an unrelated task — it costs nothing
 - `/rewind` to abandon a path that went wrong — that prefix is still cached
-- `/compact` only when one long task actually overflows the window. Not on a schedule, not at a fixed percentage — generating the summary costs money. See `EFFICIENCY.md`
+- `/compact` only when one long task actually overflows the window. Not on a schedule, not at a fixed percentage — generating the summary costs money. Our compaction knob is one setting, `autoCompactWindow`; see the AI Hub's "Context & cost" section
 - Set effort at session START, not mid-task — effort is part of the cache key, so `/effort` mid-session recomputes the whole conversation. For mechanical work, delegate to a subagent with `effort: low` in its frontmatter instead.
 - `/context` to audit what's eating your window if sessions feel heavy
 
 ### Subagents
 - Any task producing more than one screenful of output → subagent (keeps verbose output out of main context)
-- Cavecrew output is ~60% smaller than vanilla Explore — prefer it for all locate/build/review tasks
-- Parallel cavecrew calls in one message: 2-3 investigator agents on different angles simultaneously
+- Delegate for volume, not trivia: a subagent gets no cache hit on its first call and uses a 5-minute cache
+- Parallel investigator calls in one message: 2-3 on different angles simultaneously
 
 ### Cache
-- Prompt cache TTL is **1 hour on a Claude subscription** (requested automatically); 5 minutes on an API key or cloud provider, or once you're past plan limits on usage credits. Normal breaks are fine — see EFFICIENCY.md
+- Prompt cache TTL is **1 hour on a Claude subscription** (requested automatically); 5 minutes on an API key or cloud provider, or once you're past plan limits on usage credits. Normal breaks are fine
 - Don't restart a session mid-task unless you compact first
 
 ### Session memory
@@ -178,11 +178,11 @@ An agent picking up a workflow should check context pressure and adapt:
 
 **Light (early session):**
 - Single known-path file reads OK inline
-- Everything else → cavecrew or subagent
+- Everything else → subagent
 
 **Heavy (mid/late session):**
 - All reads → subagent
-- Prefer `cavecrew-builder` over inline edits (smaller tool results)
+- Prefer a `general-purpose` agent over inline edits (smaller tool results)
 - Finish current atomic task cleanly; don't start the next one
 
 **Near limit:**
@@ -195,19 +195,23 @@ An agent picking up a workflow should check context pressure and adapt:
 
 ## Worktree Agents
 
-**Pre-flight — the one that prevents the rest.** Before spawning a worktree agent:
+**Where a worktree branches from.** By default a worktree agent branches from `origin/main`, the last
+**pushed** commit: with unpushed commits on `main` its diff reads as deletions of your own work, and
+merging it reverts them. Set `"worktree": {"baseRef": "head"}` in `~/.claude/settings.json` and it
+branches from local `HEAD` instead (proved 2026-11-04 with two runs on a repo with an unpushed commit:
+both carried it; a control without the setting did not). Unpushed commits then come along;
+**uncommitted edits still do not**, so commit what the agent needs first.
 
-```bash
-git rev-list --count origin/main..main   # must print 0
-```
+**Merging back:** `git diff main..worktree-<name> --stat` first; unexpected `-` lines on source files
+mean a stale base, so do not merge. Then `git merge --squash worktree-<name>` and ship through your
+ship script: a plain merge leaves nothing staged, and the ship script would push it without the
+pre-ship review. Syntax-check every modified file (`node --check`, `python -m py_compile`, `bash -n`):
+a stale base plus a symbol already on `main` produces a duplicate declaration no merge conflict warns about.
 
-Worktree agents branch from `origin/main` — the last **pushed** commit — not local `HEAD`. With unpushed commits on `main`, the agent's branch does not contain them, so its diff reads as deletions of your own work and merging it phantom-reverts them. Push first, or run the agent on the main tree without worktree isolation.
-
-**Before merging any agent result:** `git diff main..<branch> --stat`. Unexpected `-` lines on source files = stale base. Do not merge; rebase first. Syntax-check every modified file (`node --check`, `python -m py_compile`, `bash -n`) — a stale base plus a symbol already on `main` produces a duplicate declaration that no merge conflict warns about.
-
-**Deploy ownership:** draw a hard line at the deploy. Agents edit and report; the main thread runs the deploy script — never the agent, because agent-initiated deploys bypass the pre-ship review gate and can double-deploy. Whether agents also commit and push, or stop before that, is your call — pick one and state it in the agent's prompt. Every agent ends with a **Shipping Status block** the main thread reads to decide the next action.
-
-Full choreography, all four failure modes, the recovery sequence, and the Shipping Status format: **`workflow/` on the AI hub**.
+**Deploy ownership:** agents edit and report; the main thread ships, never the agent, because
+agent-initiated deploys skip the pre-ship review and can double-deploy. Every agent ends with a
+**Shipping Status block** (committed, pushed, deployed, ship script used) that the main thread reads
+to decide the next action. Never assume a merge happened.
 
 ### Long-running agent tasks — spec-file pattern
 
@@ -224,20 +228,20 @@ Subagents have no checkpoint/resume — if one dies at a session limit mid-task,
 ## Chaining Patterns
 
 **Locate → fix → verify** (most common):
-1. `cavecrew-investigator` returns site list
-2. Main thread picks 1-2 sites → `cavecrew-builder`
-3. `cavecrew-reviewer` audits the diff
+1. `investigator` returns site list
+2. Main thread picks 1-2 sites → `general-purpose` (no worktree)
+3. `reviewer` audits the diff
 
 **Parallel scout** (broad investigation):
-Spawn 2-3 `cavecrew-investigator` calls in one message (defs vs callers vs tests). Aggregate in main thread.
+Spawn 2-3 `investigator` calls in one message (defs vs callers vs tests). Aggregate in main thread.
 
 **Single-shot edit** (path already known):
-Skip investigator. Hand `path:line` directly to `cavecrew-builder`.
+Skip investigator. Hand `path:line` directly to `general-purpose`.
 
 **Plan → build → ship**:
 1. Main thread plans (or `/prompt-engineer` for complex prompts)
 2. `general-purpose` worktree agent builds
-3. `cavecrew-reviewer` reviews diff
+3. `reviewer` reviews diff
 4. `<your-publish-script> <project> "message"` ships
 
 
@@ -313,7 +317,7 @@ Task type                     → Level
 Single known file              → inline
 Find where X is defined        → investigator agent
 Find code (multi-file)         → investigator agent
-Fix 1-2 files (path known)    → cavecrew-builder
+Fix 1-2 files (path known)    → general-purpose (no worktree)
 Review a diff (fresh context)  → reviewer agent
 Security audit                 → security-reviewer agent
 Project-specific build         → <project>-specialist agent

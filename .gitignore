@@ -11,3 +11,4 @@ work/
 .claude/rules/*
 !.claude/rules/working-method.md
 !.claude/rules/research-practice.md
+!.claude/rules/plain-english.md
