@@ -82,6 +82,7 @@ Five or more truly independent tasks | A dynamic workflow (/workflows); expensiv
 
 ### Our skills
 Skill | Does
+/champ-build | Build, finish, critique or workshop a Pokémon Champions doubles team for Champions Helper from mechanics and the app's own damage calc (Reg M-D).
 /champ-learn | Ingest a Pokémon Champions strategy guide (YouTube video, article, or pasted transcript) into the Champions Helper knowledge base as a validated, source-cited Team Dossier + prose entries.
 /deploy-check | Audits one project's deploy pipeline: ship script, deploy script, excludes and server paths.
 /game-start | Set up a new game, or a new major game system, the way the fastest AI-built games of 2026 were made.
@@ -92,6 +93,7 @@ Skill | Does
 /research | The one research process, start to finish, for any subject: look up what is already known, plan the question, gather sourced claims, check every quote and retraction by script, peer review, adversarial review, spot-check, record, report.
 /security-check | Security audit of one hosted project: XSS, CSP headers, SRI, auth config, OWASP Top 10.
 /ship-review | Pre-ship code reviewer for the static HTML/CSS/JS deployment pipeline.
+/stop-work | Stop everything this session started and prove it.
 /ui-check | Run the interface check loop over UI work before calling it done.
 
 ### Our subagents
@@ -105,7 +107,6 @@ security-reviewer | sonnet | high | Security-focused adversarial reviewer.
 When | Hook | Does | Scope | If it breaks
 SessionStart | inline | Warns: No context file found in this project. | global |
 SessionStart | session-context.sh | In a deployable project, injects its handoff file and the ship, handoff and cleanup routine. | global |
-SessionStart startup | inline | Runs aws agent-toolkit update-skill | global |
 InstructionsLoaded | instructions-loaded.sh | Records which instruction files actually reached context. | global |
 PreToolUse Task|Agent | subagent-guard.sh | Denies an Agent/Task spawn with no subagent_type. | global | blocks
 PreToolUse mcp__playwright__.* | no-shared-browser-for-agents.sh | Denies the shared Playwright browser to subagents. | global | blocks
@@ -116,6 +117,7 @@ PreToolUse * | spend.py | Keep unattended runs from eating the weekly limit. | g
 PostToolUse Write|Edit|Bash | progress-cap.sh | Fires the moment any docs/progress.md goes over its cap (50, or the "under N lines" its header declares). | global |
 PostToolUse mcp__claude-in-chrome__.* | chrome-wake.sh | When a Chrome tool finds no extension connected, wakes the extension and has Claude retry. | global |
 PostToolUseFailure mcp__claude-in-chrome__.* | chrome-wake.sh | When a Chrome tool finds no extension connected, wakes the extension and has Claude retry. | global |
+UserPromptSubmit | stop-work.py | When the owner's message is a stop command, tell Claude to run the stop-work skill. | global |
 Stop | handoff-reminder.sh | Remind the model to write the session handoff before finishing. | project |
 SessionStart | skill-drift.sh | Warn only when a registered skill has drifted from its source. | project |
 SessionStart compact | compact-restore.sh | Re-inject the working state that compaction drops. | project |
@@ -130,7 +132,6 @@ Pinned to a release at least two weeks old; @latest runs whatever was published 
 Server | Scope | Version
 github | user | remote
 context7 | user | 4.1.1
-aws-mcp | user | ⚠ @latest (unpinned)
 playwright | project | 0.0.83
 
 ### Built-in commands we use

@@ -6,74 +6,109 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
   <title>AI Hub</title>
+  <script>
+    try { var t = JSON.parse(localStorage.getItem('ivfa-prefs') || '{}').theme; if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
   <style>
+    @font-face { font-family: "Anton"; src: url(/ivfa/fonts/anton.woff2) format("woff2"); font-display: swap; }
+    @font-face { font-family: "League Gothic"; src: url(/ivfa/fonts/leaguegothic.woff) format("woff"); font-display: swap; }
+    @font-face { font-family: "Michroma"; src: url(/ivfa/fonts/michroma.woff2) format("woff2"); font-display: swap; }
+    @font-face { font-family: "Jost"; src: url(/ivfa/fonts/jost.woff2) format("woff2"); font-weight: 400 600; font-display: swap; }
     :root {
-      --bg: #ffffff; --surface: #f6f7f9; --border: #e3e5e9; --text: #15171c; --muted: #5b6270;
-      --accent: #6d28d9; --accent-soft: #efe9fc; --warn: #9a3412; --code-bg: #eef0f3;
+      --ground: #dfe5ef; --panel: #f7f3ea; --panel-hi: #e9e3d6; --line: #b9bfcf; --ink: #1d2740; --dim: #4a536d;
+      --denim: #35538b; --burgundy: #a1173b; --azure: #0190ff; --green: #4ab44a; --butter: #f3dd94; --cream: #f8f4ea;
+      --tape: #1f5f8f; --link: #35538b; --warn: #a1173b; --shadow: rgba(53,83,139,.2);
+      --label: "Michroma", "Eurostile", sans-serif; --poster: "Anton", Impact, sans-serif;
+      --billing: "League Gothic", "Arial Narrow", sans-serif; --body: "Jost", "Futura", system-ui, sans-serif;
+    }
+    [data-theme="night"] {
+      --ground: #232c45; --panel: #2e3854; --panel-hi: #38446a; --line: #55618a; --ink: #eef0f6; --dim: #c3c9dc;
+      --link: #9fbbef; --warn: #f2a7b8; --shadow: rgba(0,0,0,.25);
     }
     @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) {
-        --bg: #121317; --surface: #1a1c22; --border: #2b2e36; --text: #e8e9ec; --muted: #a2a7b3;
-        --accent: #b79cf5; --accent-soft: #2a2340; --warn: #fdba74; --code-bg: #23262e;
+      :root:not([data-theme="day"]) {
+        --ground: #232c45; --panel: #2e3854; --panel-hi: #38446a; --line: #55618a; --ink: #eef0f6; --dim: #c3c9dc;
+        --link: #9fbbef; --warn: #f2a7b8; --shadow: rgba(0,0,0,.25);
       }
     }
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--text);
-      font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    header.top { max-width: 920px; margin: 0 auto; padding: 2.5rem 16px 1rem; }
-    header.top h1 { margin: 0 0 .25rem; font-size: 1.9rem; letter-spacing: -.01em; }
-    header.top p { margin: 0; color: var(--muted); max-width: 62ch; }
-    nav.toc { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--border); }
-    nav.toc ul { max-width: 920px; margin: 0 auto; padding: 0 16px; list-style: none; display: flex; gap: .25rem;
+    body { margin: 0; background: var(--ground); color: var(--ink); font: 17px/1.6 var(--body); }
+    :focus-visible { outline: 2px solid var(--azure); outline-offset: 2px; }
+    /* the header is the AI Hub tape's cover: its colour, the Claude mark, the title and the logo's three-colour rule */
+    header.top { background: var(--tape); color: var(--cream); }
+    header.top > div { max-width: 920px; margin: 0 auto; padding: 2rem 20px 1.6rem; display: grid;
+      grid-template-columns: auto 1fr; gap: .4rem 1.4rem; align-items: center; }
+    .mark { width: 4.6rem; height: 4.6rem; filter: drop-shadow(4px 4px 0 var(--burgundy)); grid-row: span 2; }
+    .mark i { display: block; width: 100%; height: 100%; background: var(--cream);
+      -webkit-mask: url(/ivfa/marks/aihub.png) center / contain no-repeat; mask: url(/ivfa/marks/aihub.png) center / contain no-repeat; }
+    header.top h1 { margin: 0; font: 3.2rem/1 var(--poster); text-transform: uppercase; letter-spacing: .02em;
+      text-shadow: 0 1px 0 rgba(10,15,30,.45); }
+    header.top h1::after { content: ""; display: block; max-width: 16rem; height: 5px; margin-top: .55rem; border-radius: 2px;
+      background: linear-gradient(90deg, var(--burgundy) 0 33%, var(--azure) 33% 66%, var(--green) 66%); }
+    header.top p { margin: .6rem 0 0; max-width: 50ch; grid-column: 1 / -1; color: var(--cream); }
+    header.top .gen { background: var(--cream); color: var(--tape); }
+    nav.toc { position: sticky; top: 0; z-index: 5; background: var(--denim); box-shadow: 0 3px 0 var(--shadow); }
+    nav.toc ul { max-width: 920px; margin: 0 auto; padding: 0 12px; list-style: none; display: flex; gap: 0;
       overflow-x: auto; scrollbar-width: none; }
-    nav.toc a { display: block; padding: .7rem .6rem; min-height: 44px; color: var(--muted); text-decoration: none;
-      white-space: nowrap; font-size: .92rem; }
-    nav.toc a:hover, nav.toc a:focus-visible { color: var(--accent); }
-    main { max-width: 920px; margin: 0 auto; padding: 0 16px 4rem; }
-    section { padding-top: 2.25rem; scroll-margin-top: 3rem; }
-    h2 { font-size: 1.35rem; margin: 0 0 .2rem; }
-    h3 { font-size: 1.02rem; margin: 1.6rem 0 .4rem; }
-    .src { margin: 0 0 1rem; font-size: .82rem; color: var(--muted); }
-    .gen { display: inline-block; margin-left: .35rem; padding: 0 .4rem; border-radius: 4px; font-size: .72rem;
-      font-weight: 600; background: var(--accent-soft); color: var(--accent); vertical-align: middle; }
-    p, li { max-width: 72ch; }
+    nav.toc a { display: flex; align-items: center; padding: 0 .5rem; min-height: 44px; color: var(--cream); text-decoration: none;
+      white-space: nowrap; font: .66rem var(--label); letter-spacing: .06em; text-transform: uppercase; border-bottom: 3px solid transparent; }
+    nav.toc a:hover, nav.toc a:focus-visible { color: var(--butter); border-bottom-color: var(--butter); }
+    main { max-width: 920px; margin: 1.6rem auto 2rem; padding: 0 32px 3rem; background: var(--panel);
+      border: 1px solid var(--line); border-radius: 6px; box-shadow: 5px 5px 0 var(--shadow); }
+    section { padding-top: 2.25rem; scroll-margin-top: 3.5rem; }
+    section + section { border-top: 1px solid var(--line); margin-top: 1.5rem; }
+    h2 { font: 2rem/1.05 var(--poster); text-transform: uppercase; letter-spacing: .02em; margin: 0 0 .35rem; }
+    h3 { font: 1.45rem/1.1 var(--billing); text-transform: uppercase; letter-spacing: .05em; margin: 1.8rem 0 .5rem; }
+    .src { margin: 0 0 1rem; font-size: .86rem; color: var(--dim); }
+    .gen { display: inline-block; margin-left: .4rem; padding: .15rem .45rem; border-radius: 3px; font: .6rem/1.4 var(--label);
+      letter-spacing: .12em; text-transform: uppercase; background: var(--denim); color: var(--cream); vertical-align: middle; }
+    p, li { max-width: 50ch; }
     ul.rules { padding-left: 1.1rem; }
-    ul.rules li { margin: .45rem 0; }
-    ul.rules li b { color: var(--text); }
-    .why { color: var(--muted); }
-    code { font: .86em ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--code-bg);
-      padding: .08em .35em; border-radius: 4px; overflow-wrap: anywhere; }
-    a { color: var(--accent); }
-    .tbl { overflow-x: auto; margin: .5rem 0 1rem; border: 1px solid var(--border); border-radius: 8px; }
-    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
-    th, td { text-align: left; vertical-align: top; padding: .5rem .7rem; border-bottom: 1px solid var(--border); }
-    th { background: var(--surface); font-weight: 600; white-space: nowrap; }
+    ul.rules li { margin: .55rem 0; }
+    ul.rules li::marker { color: var(--burgundy); }
+    ul.rules li b { color: var(--ink); font-weight: 600; }
+    .why { color: var(--dim); }
+    code { font: .84em ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--panel-hi);
+      padding: .08em .35em; border-radius: 3px; overflow-wrap: anywhere; }
+    a { color: var(--link); }
+    .tbl { overflow-x: auto; margin: .5rem 0 1rem; border: 1px solid var(--line); border-radius: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: .92rem; line-height: 1.5; }
+    th, td { text-align: left; vertical-align: top; padding: .55rem .75rem; border-bottom: 1px solid var(--line); }
+    th { background: var(--panel-hi); font: 1.05rem/1.2 var(--billing); text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
+    tbody tr:nth-child(even) { background: color-mix(in srgb, var(--panel-hi) 40%, transparent); }
     tr:last-child td { border-bottom: 0; }
-    td small { color: var(--muted); }
+    td small { color: var(--dim); }
     td > code:only-child { white-space: nowrap; overflow-wrap: normal; }
     @media (max-width: 640px) {
+      body { font-size: 16px; }
+      header.top > div { padding: 1.4rem 16px 1.2rem; gap: .3rem 1rem; }
+      .mark { width: 3.2rem; height: 3.2rem; filter: drop-shadow(3px 3px 0 var(--burgundy)); }
+      header.top h1 { font-size: 2.4rem; }
       nav.toc ul { -webkit-mask-image: linear-gradient(to right, #000 80%, transparent);
         mask-image: linear-gradient(to right, #000 80%, transparent); }
+      main { margin: 0; padding: 0 16px 2.5rem; border: 0; border-radius: 0; box-shadow: none; }
+      h2 { font-size: 1.7rem; }
       thead { display: none; }
-      tr { display: block; padding: .55rem .75rem; border-bottom: 1px solid var(--border); }
+      tr { display: block; padding: .6rem .75rem; border-bottom: 1px solid var(--line); }
       tr:last-child { border-bottom: 0; }
       td { display: block; padding: .1rem 0; border: 0; }
       td:first-child { font-weight: 600; }
       td:empty { display: none; }
-      td[data-label]:not(:first-child)::before { content: attr(data-label) ": "; color: var(--muted); font-size: .8rem; }
+      td[data-label]:not(:first-child)::before { content: attr(data-label) ": "; color: var(--dim); font: .62rem var(--label);
+        letter-spacing: .08em; text-transform: uppercase; }
     }
     .unv { color: var(--warn); font-size: .85em; }
-    footer { max-width: 920px; margin: 0 auto; padding: 1.5rem 16px 3rem; color: var(--muted); font-size: .82rem;
-      border-top: 1px solid var(--border); }
+    footer { max-width: 920px; margin: 0 auto; padding: 1.2rem 20px 3rem; color: var(--dim); font-size: .86rem; }
   </style>
 </head>
 <body>
-  <header class="top">
+  <header class="top"><div>
+    <span class="mark" aria-hidden="true"><i></i></span>
     <h1>AI Hub</h1>
     <p>How we work with Claude: the method, the setup, what it costs, and where the research lives. Tables marked
       <span class="gen">live</span> are rebuilt from the real config by a script; every prose section names the
       source it was checked against and when.</p>
-  </header>
+  </div></header>
 
   <nav class="toc" aria-label="Sections">
     <ul>
@@ -199,6 +234,7 @@
 <div class="tbl"><table>
 <thead><tr><th>Skill</th><th>Does</th></tr></thead>
 <tbody>
+<tr><td><code>/champ-build</code></td><td>Build, finish, critique or workshop a Pokémon Champions doubles team for Champions Helper from mechanics and the app's own damage calc (Reg M-D).</td></tr>
 <tr><td><code>/champ-learn</code></td><td>Ingest a Pokémon Champions strategy guide (YouTube video, article, or pasted transcript) into the Champions Helper knowledge base as a validated, source-cited Team Dossier + prose entries.</td></tr>
 <tr><td><code>/deploy-check</code></td><td>Audits one project's deploy pipeline: ship script, deploy script, excludes and server paths.</td></tr>
 <tr><td><code>/game-start</code></td><td>Set up a new game, or a new major game system, the way the fastest AI-built games of 2026 were made.</td></tr>
@@ -209,6 +245,7 @@
 <tr><td><code>/research</code></td><td>The one research process, start to finish, for any subject: look up what is already known, plan the question, gather sourced claims, check every quote and retraction by script, peer review, adversarial review, spot-check, record, report.</td></tr>
 <tr><td><code>/security-check</code></td><td>Security audit of one hosted project: XSS, CSP headers, SRI, auth config, OWASP Top 10.</td></tr>
 <tr><td><code>/ship-review</code></td><td>Pre-ship code reviewer for the static HTML/CSS/JS deployment pipeline.</td></tr>
+<tr><td><code>/stop-work</code></td><td>Stop everything this session started and prove it.</td></tr>
 <tr><td><code>/ui-check</code></td><td>Run the interface check loop over UI work before calling it done.</td></tr>
 </tbody></table></div>
 <!-- /gen:skills -->
@@ -230,7 +267,6 @@
 <tbody>
 <tr><td>SessionStart</td><td><code>inline</code></td><td>Warns: No context file found in this project.</td><td>global</td><td></td></tr>
 <tr><td>SessionStart</td><td><code>session-context.sh</code></td><td>In a deployable project, injects its handoff file and the ship, handoff and cleanup routine.</td><td>global</td><td></td></tr>
-<tr><td>SessionStart <small>startup</small></td><td><code>inline</code></td><td>Runs aws agent-toolkit update-skill</td><td>global</td><td></td></tr>
 <tr><td>InstructionsLoaded</td><td><code>instructions-loaded.sh</code></td><td>Records which instruction files actually reached context.</td><td>global</td><td></td></tr>
 <tr><td>PreToolUse <small>Task|Agent</small></td><td><code>subagent-guard.sh</code></td><td>Denies an Agent/Task spawn with no subagent_type.</td><td>global</td><td>blocks</td></tr>
 <tr><td>PreToolUse <small>mcp__playwright__.*</small></td><td><code>no-shared-browser-for-agents.sh</code></td><td>Denies the shared Playwright browser to subagents.</td><td>global</td><td>blocks</td></tr>
@@ -241,6 +277,7 @@
 <tr><td>PostToolUse <small>Write|Edit|Bash</small></td><td><code>progress-cap.sh</code></td><td>Fires the moment any docs/progress.md goes over its cap (50, or the "under N lines" its header declares).</td><td>global</td><td></td></tr>
 <tr><td>PostToolUse <small>mcp__claude-in-chrome__.*</small></td><td><code>chrome-wake.sh</code></td><td>When a Chrome tool finds no extension connected, wakes the extension and has Claude retry.</td><td>global</td><td></td></tr>
 <tr><td>PostToolUseFailure <small>mcp__claude-in-chrome__.*</small></td><td><code>chrome-wake.sh</code></td><td>When a Chrome tool finds no extension connected, wakes the extension and has Claude retry.</td><td>global</td><td></td></tr>
+<tr><td>UserPromptSubmit</td><td><code>stop-work.py</code></td><td>When the owner's message is a stop command, tell Claude to run the stop-work skill.</td><td>global</td><td></td></tr>
 <tr><td>Stop</td><td><code>handoff-reminder.sh</code></td><td>Remind the model to write the session handoff before finishing.</td><td>project</td><td></td></tr>
 <tr><td>SessionStart</td><td><code>skill-drift.sh</code></td><td>Warn only when a registered skill has drifted from its source.</td><td>project</td><td></td></tr>
 <tr><td>SessionStart <small>compact</small></td><td><code>compact-restore.sh</code></td><td>Re-inject the working state that compaction drops.</td><td>project</td><td></td></tr>
@@ -259,7 +296,6 @@
 <tbody>
 <tr><td><code>github</code></td><td>user</td><td>remote</td></tr>
 <tr><td><code>context7</code></td><td>user</td><td><code>4.1.1</code></td></tr>
-<tr><td><code>aws-mcp</code></td><td>user</td><td>⚠ @latest (unpinned)</td></tr>
 <tr><td><code>playwright</code></td><td>project</td><td><code>0.0.83</code></td></tr>
 </tbody></table></div>
 <!-- /gen:mcp -->
