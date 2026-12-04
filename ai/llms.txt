@@ -17,7 +17,6 @@ Checked 2026-11-30 against working-method.md and the global CLAUDE.md.
 
 ### Rule files loaded in every project
 Rule file | Covers
-interface-practice.md | Interface practice — how not to ship a broken screen
 owner-study.md | Owner study — learn how the owner thinks, and help them think better
 plain-english.md | Plain English — say it the way a person would say it
 research-practice.md | Research practice — verifying claims about anything
@@ -88,7 +87,7 @@ Skill | Does
 /game-start | Set up a new game, or a new major game system, the way the fastest AI-built games of 2026 were made.
 /new-project | Create a new estate project from TEMPLATE/ so it meets the project rules from its first commit.
 /persona-builder | Expert persona assembly for any prompt domain.
-/prompt-engineer | Full-service prompt design assistant.
+/prompt-engineer | Writes prompts and tunes the owner's standing setup through a question-and-answer round on AskUserQuestion cards, each option backed by the Library's prompting brief.
 /reference-check | Compare our build against the thing it copies or competes with (a rival addon, the game's own UI, another guide, a native control) by running the same task in both, side by side, before the owner tests it.
 /research | The one research process, start to finish, for any subject: look up what is already known, plan the question, gather sourced claims, check every quote and retraction by script, peer review, adversarial review, spot-check, record, report.
 /security-check | Security audit of one hosted project: XSS, CSP headers, SRI, auth config, OWASP Top 10.

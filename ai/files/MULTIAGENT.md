@@ -11,10 +11,10 @@ Reference for Claude Code sessions. Use the simplest level that works. Higher = 
 | 1. Main thread | Single known-path read, quick answer, coordinating subagents | inline |
 | 2. Skills | Repeatable workflows, slash commands | `/ship-review`, `/prompt-engineer` |
 | 3. Subagents | Locate code, 1-2 file edits, diff review | native `investigator`, `reviewer`, `security-reviewer`; `general-purpose` for scoped edits |
-| 4. Worktree agents | 3+ file edits, new features, cross-cutting refactors | `general-purpose` (worktree isolation) |
+| 4. Worktree agents | Bulk mechanical edits across many files; work beside another session in the same repo | `general-purpose` (worktree isolation) |
 | 5. Dynamic workflows | 5+ independent parallel tasks, each discrete | `/workflows` |
 
-**Rule:** Default to ONE session plus subagents for verbose reads. Use a subagent for tasks touching 3+ files or genuinely parallel work. Multi-agent work costs about 15× the tokens of chat, and Anthropic's widely cited multi-agent win was a research eval, so parallel agents are for research, review and competing-hypothesis debugging, not coding throughput. Two agents whose scopes touch the same file is a lost-update bug.
+**Rule:** Default to ONE session plus subagents for verbose reads. Design and edits stay in that session, multi-file ones included; delegate reading, searching, bulk mechanical edits and bulky output. To raise quality, first tell the one agent how to check its work: in the one controlled coding test, subagents added 1-5 points at up to 3.8x the cost, and that one sentence recovered most of the gain. Multi-agent work costs about 15× the tokens of chat, and Anthropic's widely cited multi-agent win was a research eval, so parallel agents are for research, review and competing-hypothesis debugging, not coding throughput. Two agents whose scopes touch the same file is a lost-update bug.
 
 ---
 
@@ -95,9 +95,8 @@ Place agents for every project in `~/.claude/agents/`; project-specific agents i
 - security-reviewer specifically before shipping auth or input-handling changes
 
 **→ general-purpose worktree**:
-- 3+ files
-- new feature or new file
-- cross-file refactor
+- bulk mechanical edits across many files
+- work that must run beside another session editing the same repo
 
 **→ dynamic workflow** (not worktree):
 - task splits into 5+ independent, non-overlapping pieces
@@ -321,7 +320,7 @@ Fix 1-2 files (path known)    → general-purpose (no worktree)
 Review a diff (fresh context)  → reviewer agent
 Security audit                 → security-reviewer agent
 Project-specific build         → <project>-specialist agent
-3+ file feature/refactor       → worktree agent
+bulk edits / parallel session  → worktree agent
 5+ parallel independent tasks  → dynamic workflow
 Design a prompt                → /prompt-engineer
 Pre-ship review                → /ship-review
