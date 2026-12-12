@@ -113,10 +113,12 @@ PreToolUse Bash | piped-gate.py | A git commit, merge or push is never gated on 
 PreToolUse Edit|Write|NotebookEdit | task-claim.py | One session per task. | global | blocks
 PreToolUse Agent|Task|Write|Edit | brief_guard.py | Refuses a new research brief until the existing ones were checked. | global | blocks
 PreToolUse * | spend.py | Keep unattended runs from eating the weekly limit. | global |
+PreToolUse Edit|Write|Bash|Read|Grep|Glob|WebSearch|WebFetch|Skill|Agent|Task|mcp__context7__.* | research_first.py | Research before building, in every session (registered in ~/.claude/settings.json). | global |
 PostToolUse Write|Edit|Bash | progress-cap.sh | Fires the moment any docs/progress.md goes over its cap (50, or the "under N lines" its header declares). | global |
 PostToolUse mcp__claude-in-chrome__.* | chrome-wake.sh | When a Chrome tool finds no extension connected, wakes the extension and has Claude retry. | global |
 PostToolUseFailure mcp__claude-in-chrome__.* | chrome-wake.sh | When a Chrome tool finds no extension connected, wakes the extension and has Claude retry. | global |
 UserPromptSubmit | stop-work.py | When the owner's message is a stop command, tell Claude to run the stop-work skill. | global |
+UserPromptSubmit | research_first.py | Research before building, in every session (registered in ~/.claude/settings.json). | global |
 Stop | handoff-reminder.sh | Remind the model to write the session handoff before finishing. | project |
 SessionStart | skill-drift.sh | Warn only when a registered skill has drifted from its source. | project |
 SessionStart compact | compact-restore.sh | Re-inject the working state that compaction drops. | project |

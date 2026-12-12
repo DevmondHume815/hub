@@ -19,8 +19,9 @@ the owner).
   front of you — these add evidence. Re-reading your own answer does not: LLMs "struggle to
   self-correct their responses without external feedback", and performance can *degrade* after
   self-correction (Huang et al., ICLR 2024, arXiv 2310.01798). When tempted to re-check, run
-  something instead. Never add "double-check your work" to a prompt — it is actively harmful on
-  Opus 5.
+  something instead. In prompts Opus 5 runs, leave out "double-check your work": it over-verifies
+  (`Library/ai-tooling/prompting-and-ai-working-pipeline.md#C20`). A Sonnet or Haiku subagent brief still
+  gets one sentence saying how to check the work (#C19).
 
 - **Predict before revealing.** Before running a check, state what you expect it to output. Match =
   confirmation; mismatch = information. Without the prediction, "looks right" is unfalsifiable. (The
