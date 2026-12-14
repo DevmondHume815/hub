@@ -17,5 +17,5 @@ if [ ! -s "$_SRC/index.html" ]; then
 fi
 
 guarded_rsync -avz --delete --exclude='.git' --exclude='.github' --exclude='.claude' --exclude='*.code-workspace' \
-  --exclude='.DS_Store' --exclude='.gitignore' --exclude='deploy.sh' --exclude='.htaccess' --exclude='.htpasswd' --exclude='docs' --exclude='_SYSTEM' --exclude='tools' --exclude='check.sh' -e "ssh -i $SSH_KEY" "$_SRC/" "$SERVER_USER@$SERVER_IP:$REMOTE_PATH"
+  --exclude='.DS_Store' --exclude='.gitignore' --exclude='deploy.sh' --exclude='.htaccess' --exclude='.htpasswd' --exclude='docs' --exclude='_SYSTEM' --exclude='tools' --exclude='check.sh' --exclude='CLAUDE.md' --exclude='MISTAKES.md' --exclude='.githooks' -e "ssh -i $SSH_KEY" "$_SRC/" "$SERVER_USER@$SERVER_IP:$REMOTE_PATH"
 echo "Done."
