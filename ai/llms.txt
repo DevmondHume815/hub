@@ -85,6 +85,7 @@ Skill | Does
 /champ-learn | Ingest a Pokémon Champions strategy guide (YouTube video, article, or pasted transcript) into the Champions Helper knowledge base as a validated, source-cited Team Dossier + prose entries.
 /deploy-check | Audits one project's deploy pipeline: ship script, deploy script, excludes and server paths.
 /game-start | Set up a new game, or a new major game system, the way the fastest AI-built games of 2026 were made.
+/new-game | Add a new game guide to Game Helper (internetvfa.com/games/<game>/) the full way.
 /new-project | Create a new estate project from TEMPLATE/ so it meets the project rules from its first commit.
 /persona-builder | Expert persona assembly for any prompt domain.
 /prompt-engineer | Writes prompts and tunes the owner's standing setup through a question-and-answer round on AskUserQuestion cards, each option backed by the Library's prompting brief.
@@ -110,10 +111,13 @@ InstructionsLoaded | instructions-loaded.sh | Records which instruction files ac
 PreToolUse Task|Agent | subagent-guard.sh | Denies an Agent/Task spawn with no subagent_type. | global | blocks
 PreToolUse mcp__playwright__.* | no-shared-browser-for-agents.sh | Denies the shared Playwright browser to subagents. | global | blocks
 PreToolUse Bash | piped-gate.py | A git commit, merge or push is never gated on a pipe's status. | global | blocks
+PreToolUse Bash | zsh-split.py | The Bash tool runs zsh, which does not word-split an unquoted $VAR. `T="timeout 300"; $T cmd` runs a program named "timeout 300", and `A="-a -b"; cmd $A` passes one argument. | global |
+PreToolUse Bash | pgrep-self.py | `pgrep -f PAT` / `pkill -f PAT` search every command line, and the shell running this very command has PAT in its own, so a wait loop never ends and pkill hits its own shell. | global |
 PreToolUse Edit|Write|NotebookEdit | task-claim.py | One session per task. | global | blocks
 PreToolUse Agent|Task|Write|Edit | brief_guard.py | Refuses a new research brief until the existing ones were checked. | global | blocks
 PreToolUse * | spend.py | Keep unattended runs from eating the weekly limit. | global |
 PreToolUse Edit|Write|Bash|Read|Grep|Glob|WebSearch|WebFetch|Skill|Agent|Task|mcp__context7__.* | research_first.py | Research before building, in every session (registered in ~/.claude/settings.json). | global |
+PreToolUse Write|Bash | use-the-tool.py | A new script that calls a host an estate tool already wraps is denied, naming the tool to extend. | global |
 PostToolUse Write|Edit|Bash | progress-cap.sh | Fires the moment any docs/progress.md goes over its cap (50, or the "under N lines" its header declares). | global |
 PostToolUse mcp__claude-in-chrome__.* | chrome-wake.sh | When a Chrome tool finds no extension connected, wakes the extension and has Claude retry. | global |
 PostToolUseFailure mcp__claude-in-chrome__.* | chrome-wake.sh | When a Chrome tool finds no extension connected, wakes the extension and has Claude retry. | global |

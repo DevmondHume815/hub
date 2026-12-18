@@ -48,6 +48,10 @@
       background: linear-gradient(90deg, var(--burgundy) 0 33%, var(--azure) 33% 66%, var(--green) 66%); }
     header.top p { margin: .6rem 0 0; max-width: 50ch; grid-column: 1 / -1; color: var(--cream); }
     header.top .gen { background: var(--cream); color: var(--tape); }
+    header.top .back { grid-column: 1 / -1; justify-self: start; display: inline-flex; align-items: center; min-height: 44px;
+      margin: -1.2rem 0 .2rem; color: var(--cream); text-decoration: none; font: .7rem var(--label); letter-spacing: .08em;
+      text-transform: uppercase; border-bottom: 2px solid transparent; }
+    header.top .back:hover, header.top .back:focus-visible { color: var(--butter); border-bottom-color: var(--butter); }
     nav.toc { position: sticky; top: 0; z-index: 5; background: var(--denim); box-shadow: 0 3px 0 var(--shadow); }
     nav.toc ul { max-width: 920px; margin: 0 auto; padding: 0 12px; list-style: none; display: flex; gap: 0;
       overflow-x: auto; scrollbar-width: none; }
@@ -104,6 +108,7 @@
 </head>
 <body>
   <header class="top"><div>
+    <a class="back" href="/">&larr; Shelf</a>
     <span class="mark" aria-hidden="true"><i></i></span>
     <h1>AI Hub</h1>
     <p>How we work with Claude: the method, the setup, what it costs, and where the research lives. Tables marked
@@ -238,6 +243,7 @@
 <tr><td><code>/champ-learn</code></td><td>Ingest a Pokémon Champions strategy guide (YouTube video, article, or pasted transcript) into the Champions Helper knowledge base as a validated, source-cited Team Dossier + prose entries.</td></tr>
 <tr><td><code>/deploy-check</code></td><td>Audits one project's deploy pipeline: ship script, deploy script, excludes and server paths.</td></tr>
 <tr><td><code>/game-start</code></td><td>Set up a new game, or a new major game system, the way the fastest AI-built games of 2026 were made.</td></tr>
+<tr><td><code>/new-game</code></td><td>Add a new game guide to Game Helper (internetvfa.com/games/&lt;game&gt;/) the full way.</td></tr>
 <tr><td><code>/new-project</code></td><td>Create a new estate project from TEMPLATE/ so it meets the project rules from its first commit.</td></tr>
 <tr><td><code>/persona-builder</code></td><td>Expert persona assembly for any prompt domain.</td></tr>
 <tr><td><code>/prompt-engineer</code></td><td>Writes prompts and tunes the owner's standing setup through a question-and-answer round on AskUserQuestion cards, each option backed by the Library's prompting brief.</td></tr>
@@ -271,10 +277,13 @@
 <tr><td>PreToolUse <small>Task|Agent</small></td><td><code>subagent-guard.sh</code></td><td>Denies an Agent/Task spawn with no subagent_type.</td><td>global</td><td>blocks</td></tr>
 <tr><td>PreToolUse <small>mcp__playwright__.*</small></td><td><code>no-shared-browser-for-agents.sh</code></td><td>Denies the shared Playwright browser to subagents.</td><td>global</td><td>blocks</td></tr>
 <tr><td>PreToolUse <small>Bash</small></td><td><code>piped-gate.py</code></td><td>A git commit, merge or push is never gated on a pipe's status.</td><td>global</td><td>blocks</td></tr>
+<tr><td>PreToolUse <small>Bash</small></td><td><code>zsh-split.py</code></td><td>The Bash tool runs zsh, which does not word-split an unquoted $VAR. `T="timeout 300"; $T cmd` runs a program named "timeout 300", and `A="-a -b"; cmd $A` passes one argument.</td><td>global</td><td></td></tr>
+<tr><td>PreToolUse <small>Bash</small></td><td><code>pgrep-self.py</code></td><td>`pgrep -f PAT` / `pkill -f PAT` search every command line, and the shell running this very command has PAT in its own, so a wait loop never ends and pkill hits its own shell.</td><td>global</td><td></td></tr>
 <tr><td>PreToolUse <small>Edit|Write|NotebookEdit</small></td><td><code>task-claim.py</code></td><td>One session per task.</td><td>global</td><td>blocks</td></tr>
 <tr><td>PreToolUse <small>Agent|Task|Write|Edit</small></td><td><code>brief_guard.py</code></td><td>Refuses a new research brief until the existing ones were checked.</td><td>global</td><td>blocks</td></tr>
 <tr><td>PreToolUse <small>*</small></td><td><code>spend.py</code></td><td>Keep unattended runs from eating the weekly limit.</td><td>global</td><td></td></tr>
 <tr><td>PreToolUse <small>Edit|Write|Bash|Read|Grep|Glob|WebSearch|WebFetch|Skill|Agent|Task|mcp__context7__.*</small></td><td><code>research_first.py</code></td><td>Research before building, in every session (registered in ~/.claude/settings.json).</td><td>global</td><td></td></tr>
+<tr><td>PreToolUse <small>Write|Bash</small></td><td><code>use-the-tool.py</code></td><td>A new script that calls a host an estate tool already wraps is denied, naming the tool to extend.</td><td>global</td><td></td></tr>
 <tr><td>PostToolUse <small>Write|Edit|Bash</small></td><td><code>progress-cap.sh</code></td><td>Fires the moment any docs/progress.md goes over its cap (50, or the "under N lines" its header declares).</td><td>global</td><td></td></tr>
 <tr><td>PostToolUse <small>mcp__claude-in-chrome__.*</small></td><td><code>chrome-wake.sh</code></td><td>When a Chrome tool finds no extension connected, wakes the extension and has Claude retry.</td><td>global</td><td></td></tr>
 <tr><td>PostToolUseFailure <small>mcp__claude-in-chrome__.*</small></td><td><code>chrome-wake.sh</code></td><td>When a Chrome tool finds no extension connected, wakes the extension and has Claude retry.</td><td>global</td><td></td></tr>
