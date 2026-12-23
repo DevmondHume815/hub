@@ -9,253 +9,390 @@
   <title>AI Hub</title>
   <script>
     try { var t = JSON.parse(localStorage.getItem('ivfa-prefs') || '{}').theme; if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    document.documentElement.classList.add('js');
   </script>
   <style>
     @font-face { font-family: "Anton"; src: url(/ivfa/fonts/anton.woff2) format("woff2"); font-display: swap; }
     @font-face { font-family: "League Gothic"; src: url(/ivfa/fonts/leaguegothic.woff) format("woff"); font-display: swap; }
-    @font-face { font-family: "Michroma"; src: url(/ivfa/fonts/michroma.woff2) format("woff2"); font-display: swap; }
     @font-face { font-family: "Jost"; src: url(/ivfa/fonts/jost.woff2) format("woff2"); font-weight: 400 600; font-display: swap; }
     :root {
-      --ground: #dfe5ef; --panel: #f7f3ea; --panel-hi: #e9e3d6; --line: #b9bfcf; --ink: #1d2740; --dim: #4a536d;
+      --ground: #dfe5ef; --panel: #f7f3ea; --panel-hi: #ebe5d8; --line: #c3c8d6; --ink: #1d2740; --dim: #4a536d;
       --denim: #35538b; --burgundy: #a1173b; --azure: #0190ff; --green: #4ab44a; --butter: #f3dd94; --cream: #f8f4ea;
-      --tape: #1f5f8f; --link: #35538b; --warn: #a1173b; --shadow: rgba(53,83,139,.2);
-      --label: "Michroma", "Eurostile", sans-serif; --poster: "Anton", Impact, sans-serif;
-      --billing: "League Gothic", "Arial Narrow", sans-serif; --body: "Jost", "Futura", system-ui, sans-serif;
+      --tape: #1f5f8f; --link: #2b4f8f; --good: #2c7a35; --bad: #a1173b; --shadow: rgba(53,83,139,.2); --hard: #a1173b;
+      --film: #1d2740; --film-2: #3a4768; --reel: #b9c3d8; --reel-hole: #dfe5ef; --bar: #35538b; --bar-low: #9aa6c0;
+      --poster: "Anton", Impact, sans-serif; --billing: "League Gothic", "Arial Narrow", sans-serif;
+      --body: "Jost", "Futura", system-ui, sans-serif; --gut: clamp(16px, 3.2vw, 72px);
     }
     [data-theme="night"] {
-      --ground: #232c45; --panel: #2e3854; --panel-hi: #38446a; --line: #55618a; --ink: #eef0f6; --dim: #c3c9dc;
-      --link: #9fbbef; --warn: #f2a7b8; --shadow: rgba(0,0,0,.25);
+      --ground: #232c45; --panel: #2e3854; --panel-hi: #3a4568; --line: #4c587e; --ink: #eef0f6; --dim: #c3c9dc;
+      --link: #a9c3f2; --good: #8bd58f; --bad: #f2a7b8; --hard: #e0607f; --shadow: rgba(0,0,0,.28);
+      --film: #131929; --film-2: #35415f; --reel: #6f7da3; --reel-hole: #232c45; --bar: #8fb0ea; --bar-low: #66749a;
     }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="day"]) {
-        --ground: #232c45; --panel: #2e3854; --panel-hi: #38446a; --line: #55618a; --ink: #eef0f6; --dim: #c3c9dc;
-        --link: #9fbbef; --warn: #f2a7b8; --shadow: rgba(0,0,0,.25);
+        --ground: #232c45; --panel: #2e3854; --panel-hi: #3a4568; --line: #4c587e; --ink: #eef0f6; --dim: #c3c9dc;
+        --link: #a9c3f2; --good: #8bd58f; --bad: #f2a7b8; --hard: #e0607f; --shadow: rgba(0,0,0,.28);
+        --film: #131929; --film-2: #35415f; --reel: #6f7da3; --reel-hole: #232c45; --bar: #8fb0ea; --bar-low: #66749a;
       }
     }
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--ground); color: var(--ink); font: 17px/1.6 var(--body); }
-    :focus-visible { outline: 2px solid var(--azure); outline-offset: 2px; }
-    /* the header is the AI Hub tape's cover: its colour, the Claude mark, the title and the logo's three-colour rule */
-    header.top { background: var(--tape); color: var(--cream); }
-    header.top > div { max-width: 920px; margin: 0 auto; padding: 2rem 20px 1.6rem; display: grid;
-      grid-template-columns: auto 1fr; gap: .4rem 1.4rem; align-items: center; }
-    .mark { width: 4.6rem; height: 4.6rem; filter: drop-shadow(4px 4px 0 var(--burgundy)); grid-row: span 2; }
-    .mark i { display: block; width: 100%; height: 100%; background: var(--cream);
+    html { font-size: clamp(16px, 11px + .42vw, 22px); scroll-padding-top: 8rem; }
+    body { margin: 0; background: var(--ground); color: var(--ink); font: 1.06rem/1.5 var(--body); }
+    :focus-visible { outline: 3px solid var(--azure); outline-offset: 3px; border-radius: 3px; }
+    a { color: var(--link); text-underline-offset: .18em; }
+    code { font: .86em ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--panel-hi); padding: .1em .36em;
+      border-radius: 4px; overflow-wrap: anywhere; }
+    h1, h2, h3, h4, p, ul, ol, figure { margin: 0; } ul, ol { padding: 0; list-style: none; }
+
+    /* the tape's cover, kept in reach */
+    header.top { position: sticky; top: 0; z-index: 10; background: var(--tape); color: var(--cream); }
+    .bar { position: relative; z-index: 2; background: var(--tape); display: flex; align-items: center; gap: .9rem; padding: .55rem var(--gut); min-height: 4rem; }
+    .bar::after { content: ""; position: absolute; inset: auto 0 0; height: 4px;
+      background: linear-gradient(90deg, var(--burgundy) 0 33.3%, var(--azure) 33.3% 66.6%, var(--green) 66.6%); }
+    .back { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding-right: 1rem; color: var(--cream);
+      text-decoration: none; font: 1.25rem/1 var(--billing); letter-spacing: .03em; }
+    .back:hover { color: var(--butter); }
+    .mark { width: 2.5rem; height: 2.5rem; background: var(--cream);
       -webkit-mask: url(/ivfa/marks/aihub.png) center / contain no-repeat; mask: url(/ivfa/marks/aihub.png) center / contain no-repeat; }
-    header.top h1 { margin: 0; font: 3.2rem/1 var(--poster); text-transform: uppercase; letter-spacing: .02em;
-      text-shadow: 0 1px 0 rgba(10,15,30,.45); }
-    header.top h1::after { content: ""; display: block; max-width: 16rem; height: 5px; margin-top: .55rem; border-radius: 2px;
-      background: linear-gradient(90deg, var(--burgundy) 0 33%, var(--azure) 33% 66%, var(--green) 66%); }
-    header.top p { margin: .6rem 0 0; max-width: 50ch; grid-column: 1 / -1; color: var(--cream); }
-    header.top .gen { background: var(--cream); color: var(--tape); }
-    header.top .back { grid-column: 1 / -1; justify-self: start; display: inline-flex; align-items: center; min-height: 44px;
-      margin: -1.2rem 0 .2rem; color: var(--cream); text-decoration: none; font: .7rem var(--label); letter-spacing: .08em;
-      text-transform: uppercase; border-bottom: 2px solid transparent; }
-    header.top .back:hover, header.top .back:focus-visible { color: var(--butter); border-bottom-color: var(--butter); }
-    nav.toc { position: sticky; top: 0; z-index: 5; background: var(--denim); box-shadow: 0 3px 0 var(--shadow); }
-    nav.toc ul { max-width: 920px; margin: 0 auto; padding: 0 12px; list-style: none; display: flex; gap: 0;
-      overflow-x: auto; scrollbar-width: none; }
-    nav.toc a { display: flex; align-items: center; padding: 0 .5rem; min-height: 44px; color: var(--cream); text-decoration: none;
-      white-space: nowrap; font: .66rem var(--label); letter-spacing: .06em; text-transform: uppercase; border-bottom: 3px solid transparent; }
-    nav.toc a:hover, nav.toc a:focus-visible { color: var(--butter); border-bottom-color: var(--butter); }
-    main { max-width: 920px; margin: 1.6rem auto 2rem; padding: 0 32px 3rem; background: var(--panel);
-      border: 1px solid var(--line); border-radius: 6px; box-shadow: 5px 5px 0 var(--shadow); }
-    section { padding-top: 2.25rem; scroll-margin-top: 3.5rem; }
-    section + section { border-top: 1px solid var(--line); margin-top: 1.5rem; }
-    h2 { font: 2rem/1.05 var(--poster); text-transform: uppercase; letter-spacing: .02em; margin: 0 0 .35rem; }
-    h3 { font: 1.45rem/1.1 var(--billing); text-transform: uppercase; letter-spacing: .05em; margin: 1.8rem 0 .5rem; }
-    .src { margin: 0 0 1rem; font-size: .86rem; color: var(--dim); }
-    .gen { display: inline-block; margin-left: .4rem; padding: .15rem .45rem; border-radius: 3px; font: .6rem/1.4 var(--label);
-      letter-spacing: .12em; text-transform: uppercase; background: var(--denim); color: var(--cream); vertical-align: middle; }
-    p, li { max-width: 50ch; }
-    ul.rules { padding-left: 1.1rem; }
-    ul.rules li { margin: .55rem 0; }
-    ul.rules li::marker { color: var(--burgundy); }
-    ul.rules li b { color: var(--ink); font-weight: 600; }
-    .why { color: var(--dim); }
-    code { font: .84em ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--panel-hi);
-      padding: .08em .35em; border-radius: 3px; overflow-wrap: anywhere; }
-    a { color: var(--link); }
-    .tbl { overflow-x: auto; margin: .5rem 0 1rem; border: 1px solid var(--line); border-radius: 4px; }
-    table { width: 100%; border-collapse: collapse; font-size: .92rem; line-height: 1.5; }
-    th, td { text-align: left; vertical-align: top; padding: .55rem .75rem; border-bottom: 1px solid var(--line); }
-    th { background: var(--panel-hi); font: 1.05rem/1.2 var(--billing); text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
-    tbody tr:nth-child(even) { background: color-mix(in srgb, var(--panel-hi) 40%, transparent); }
-    tr:last-child td { border-bottom: 0; }
-    td small { color: var(--dim); }
-    td > code:only-child { white-space: nowrap; overflow-wrap: normal; }
-    @media (max-width: 640px) {
-      body { font-size: 16px; }
-      header.top > div { padding: 1.4rem 16px 1.2rem; gap: .3rem 1rem; }
-      .mark { width: 3.2rem; height: 3.2rem; filter: drop-shadow(3px 3px 0 var(--burgundy)); }
-      header.top h1 { font-size: 2.4rem; }
-      nav.toc ul { -webkit-mask-image: linear-gradient(to right, #000 80%, transparent);
-        mask-image: linear-gradient(to right, #000 80%, transparent); }
-      main { margin: 0; padding: 0 16px 2.5rem; border: 0; border-radius: 0; box-shadow: none; }
-      h2 { font-size: 1.7rem; }
-      thead { display: none; }
-      tr { display: block; padding: .6rem .75rem; border-bottom: 1px solid var(--line); }
-      tr:last-child { border-bottom: 0; }
-      td { display: block; padding: .1rem 0; border: 0; }
-      td:first-child { font-weight: 600; }
-      td:empty { display: none; }
-      td[data-label]:not(:first-child)::before { content: attr(data-label) ": "; color: var(--dim); font: .62rem var(--label);
-        letter-spacing: .08em; text-transform: uppercase; }
+    h1 { font: 2rem/1 var(--poster); letter-spacing: .02em; text-transform: uppercase; }
+    .find { display: none; position: relative; margin-left: auto; width: min(26rem, 40vw); } .js .find { display: block; }
+    .find input { width: 100%; height: 2.7rem; min-height: 44px; padding: 0 2.6rem 0 1rem; border: 2px solid transparent; border-radius: 6px;
+      background: var(--cream); color: #1d2740; font: 1.05rem var(--body); }
+    .find input::placeholder { color: #59627a; opacity: 1; }
+    .find input:focus { outline: 0; border-color: var(--butter); box-shadow: 0 0 0 2px var(--butter); }
+    .find input::-webkit-search-cancel-button { cursor: pointer; }
+    .find kbd { position: absolute; right: .7rem; top: 50%; transform: translateY(-50%); padding: .05rem .5rem; border: 1px solid #b9bfcf;
+      border-radius: 4px; color: #59627a; font: .9rem ui-monospace, monospace; pointer-events: none; }
+    .find input:focus + kbd, .find input:not(:placeholder-shown) + kbd { display: none; }
+    .mini { position: absolute; inset: 100% 0 auto; background: var(--denim); transform: translateY(-100%); visibility: hidden;
+      box-shadow: 0 3px 0 var(--shadow); }
+    .past .mini { transform: none; visibility: visible; transition: transform .18s ease-out; }
+    .mini div { display: flex; padding: 0 calc(var(--gut) - .8rem); overflow-x: auto; scrollbar-width: none; }
+    .mini a { flex: none; display: flex; align-items: center; min-height: 44px; padding: 0 .8rem; color: var(--cream); text-decoration: none;
+      font: 1.3rem/1 var(--billing); letter-spacing: .02em; box-shadow: inset 0 0 0 var(--butter); }
+    .mini a:hover { color: var(--butter); } .mini a[aria-current] { color: var(--butter); box-shadow: inset 0 -4px 0 var(--butter); }
+    .mini a:last-child { margin-left: auto; }
+
+    /* the film: six frames, two reels, and the run that brings it back round */
+    .stage { position: relative; max-width: 118rem; margin: 0 auto; padding: 1.7rem calc(var(--gut) + 5.2rem) .9rem; }
+    .reel { position: absolute; top: 1rem; height: calc(100% - 1.9rem); width: auto; aspect-ratio: 1; }
+    .holes { transform-origin: 160px 160px; transform: rotate(calc(var(--at, 0) * 36deg)); transition: transform .5s cubic-bezier(.3,.8,.3,1); }
+    .reel.left { left: calc(var(--gut) - 1.4rem); } .reel.right { right: calc(var(--gut) - 1.4rem); }
+    .film { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: .6rem; padding: 1.75rem .6rem; background: var(--film);
+      box-shadow: 0 6px 0 var(--shadow); }
+    .film::before, .film::after { content: ""; position: absolute; inset: .55rem 0 auto; height: .75rem; background: var(--ground);
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Crect x='4' width='12' height='12' rx='2.500'/%3E%3C/svg%3E") left / auto 100% round;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Crect x='4' width='12' height='12' rx='2.500'/%3E%3C/svg%3E") left / auto 100% round; }
+    .film::after { inset: auto 0 .55rem; }
+    .film a { position: relative; display: block; color: var(--cream); text-decoration: none; border-radius: 5px; background: var(--film); }
+    .film svg { display: block; width: 100%; aspect-ratio: 8 / 5; border-radius: 5px; }
+    .cap { display: flex; align-items: baseline; gap: .5rem; padding: .5rem .3rem .2rem; font: 1.6rem/1 var(--billing); letter-spacing: .02em; }
+    .cap i { font-style: normal; color: #aab6d3; }
+    .film a::after { content: ""; position: absolute; inset: -4px; border: 4px solid transparent; border-radius: 8px; pointer-events: none; }
+    @media (hover: hover) { .film a:hover::after { border-color: #8fa0c8; } .film a:hover .cap { color: var(--butter); } }
+    .film a:active svg { transform: scale(.985); }
+    .film a[aria-current]::after { border-color: var(--butter); } .film a[aria-current] .cap, .film a[aria-current] .cap i { color: var(--butter); }
+    .back-run { position: relative; padding: .8rem 13rem .7rem; border-bottom: 5px solid var(--film); text-align: center; color: var(--ink); font: 1.7rem/1.2 var(--billing); letter-spacing: .02em; }
+    /* the three things asked most, answered before anything is pressed */
+    .quick { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1.9fr); gap: 1.2rem; max-width: 118rem; margin: 0 auto; padding: .5rem var(--gut) 1rem; }
+    .quick > div { position: relative; padding: .8rem 1.2rem .9rem; background: var(--panel); border-radius: 8px; box-shadow: 5px 5px 0 var(--shadow); }
+    .quick h2 { font: 1.45rem/1.1 var(--billing); letter-spacing: .02em; text-transform: none; margin-bottom: .55rem; } .quick h2 a { color: var(--ink); text-decoration: none; } .quick h2 a::before { content: ""; position: absolute; inset: 0; border-radius: 8px; } .quick h2 a::after { content: " →"; color: var(--link); } .quick > div:hover h2 a { color: var(--link); text-decoration: underline; } .quick h2 a:focus-visible { outline: 0; } .quick h2 a:focus-visible::before { outline: 3px solid var(--link); outline-offset: 2px; } .quick .cp { z-index: 1; } .quick p { margin-top: .3rem; color: var(--dim); }
+    .quick code { font-size: 1.05rem; white-space: normal; overflow-wrap: anywhere; } .quick > div { min-width: 0; } .quick span { color: var(--dim); }
+    .scale { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: .2rem 1rem; } .scale b { display: block; font: 1.9rem/1 var(--poster); } .scale span { display: block; margin-top: .2rem; line-height: 1.2; }
+    /* once a step is open the film winds down to a slim strip, so the step has the screen */
+    .film .seventh { display: none; }
+    .slim .quick, .slim .reel, .slim .back-run { display: none; } .slim .stage { padding: .9rem var(--gut) .5rem; }
+    .slim .film { grid-template-columns: repeat(7, auto); padding: 1.1rem .6rem; box-shadow: 0 4px 0 var(--shadow); } .slim .film::before { inset: .32rem 0 auto; height: .45rem; } .slim .film::after { inset: auto 0 .32rem; height: .45rem; }
+    .slim .film a { display: flex; align-items: center; gap: .6rem; min-height: 44px; padding-right: .5rem; } .slim .film .seventh { justify-content: center; padding-left: .5rem; } .slim .film svg { width: 5rem; flex: none; } .slim .cap { padding: 0; font-size: 1.4rem; white-space: nowrap; }
+    .home { display: flex; align-items: center; gap: .9rem; color: inherit; text-decoration: none; } .home:hover h1 { color: var(--butter); }
+    /* any command: press it to copy it */
+    .cp { position: relative; border: 0; padding: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; white-space: normal; } .cp::before { content: ""; position: absolute; inset: 0 -4px; }
+    .cp svg { width: .95em; height: .95em; margin-left: .5em; vertical-align: -.12em; opacity: .75; fill: none; stroke: currentColor; stroke-width: 2.500; stroke-linecap: round; stroke-linejoin: round; } td .cp, .quick .cp { white-space: nowrap; } td .cp::before, .quick .cp::before { inset: -10px -4px; } .cp .t, .cp.did .c { display: none; } .cp.did .t { display: inline; }
+    .cp:hover code { box-shadow: 0 0 0 2px var(--bar); } .cp.did svg { opacity: 1; } .cp.did code { box-shadow: 0 0 0 2px var(--good); }
+    .said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+    /* one step at a time */
+    main { max-width: 118rem; margin: 0 auto; padding: 0 var(--gut) 3rem; } .js main { min-height: calc(100vh - 6rem); } /* every step can reach the top */
+    .js .step { display: none; } .js .step.on { display: block; animation: stepin .18s ease-out; } @keyframes stepin { from { opacity: 0; transform: translateY(6px); } } /* a link to a step lands with the film still in view */
+    .js .step { scroll-margin-top: 100vh; }
+    html:not(.js) .step + .step { margin-top: 2rem; }
+    .head { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1.6rem; padding: .7rem 0 1.4rem; }
+    h2 { font: 3rem/1 var(--poster); letter-spacing: .01em; text-transform: uppercase; }
+    .lead { flex: 1 1 20rem; font-size: 1.35rem; line-height: 1.3; } .lead small { display: block; margin-top: .2rem; color: var(--dim); font-size: 1rem; }
+    .cmd { display: flex; align-items: stretch; max-width: 100%; border-radius: 6px; overflow: hidden; background: var(--film); }
+    .cmd code { padding: .7rem 1rem; background: none; color: var(--cream); font-size: .98rem; line-height: 1.5; }
+    .cmd button { flex: none; min-width: 5.2rem; min-height: 44px; border: 0; border-left: 1px solid var(--film-2); background: var(--film-2); color: var(--cream); font: 600 1rem var(--body); cursor: pointer; }
+    .cmd button:hover { background: var(--denim); } .cmd button:focus-visible { outline-offset: -4px; }
+    .cols { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 1.6rem; align-items: start; }
+    .rules { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2.4rem; }
+    .rules li { padding: 1rem 0 1.05rem; border-top: 1px solid var(--line); text-wrap: pretty; }
+    .rules b { display: block; font-weight: 600; font-size: 1.2rem; line-height: 1.3; }
+    .why { display: block; margin-top: .25rem; color: var(--dim); }
+    /* the rule that matters most in a step stands first and large */
+    .cols > .rules > li:first-child { grid-column: 1 / -1; margin-bottom: .6rem; padding: 1.1rem 1.4rem 1.2rem; border: 0; border-radius: 8px; background: var(--panel); box-shadow: 5px 5px 0 var(--shadow); } .cols > .rules > li:first-child > b { font: 2.1rem/1.1 var(--billing); letter-spacing: .015em; } .cols > .rules > li:first-child > .why { margin-top: .4rem; color: var(--ink); font-size: 1.15rem; } @media (max-width: 720px) { .cols > .rules > li:first-child { padding: 1rem 1.1rem 1.1rem; } .cols > .rules > li:first-child > b { font-size: 1.85rem; } }
+    .cols > .rules > li:nth-child(2), .cols > .rules > li:nth-child(3) { border-top: 0; }
+    .ref { white-space: nowrap; font-size: .95em; } .unv { color: var(--bad); }
+    #build .rules { grid-template-columns: 1fr; }
+    .fig { padding: 1.3rem 1.5rem 1.4rem; background: var(--panel); border-radius: 8px; box-shadow: 5px 5px 0 var(--shadow); }
+    figcaption, h3 { font: 1.75rem/1.1 var(--billing); letter-spacing: .015em; } figcaption { margin-bottom: 1rem; }
+    .note:has(+ .moment) { margin-bottom: 1rem; } .cols .next { align-self: end; justify-self: start; margin-top: 0; } .cols .fig { grid-row: span 2; } figcaption + .note { margin-top: 0; }
+    .note { margin-top: 1rem; color: var(--dim); font-size: 1rem; }
+    .more { margin-top: 2rem; } .more h3 { margin: 0 0 .8rem; }
+
+    .bars li { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: .1rem .8rem; padding: .55rem 0; }
+    .bars .l { font-weight: 600; } .bars b { font: 2.3rem/1 var(--poster); grid-row: span 2; align-self: end; min-width: 5rem; text-align: right; }
+    .bars small { display: block; grid-column: 1; color: var(--dim); font-size: 1rem; }
+    .bars .track { grid-column: 1; height: 1.5rem; background: var(--panel-hi); border-radius: 3px; overflow: hidden; }
+    .bars i { display: block; height: 100%; width: calc(var(--v) * 1%); background: var(--bar); border-radius: 3px 0 0 3px; } .bars .low i { background: var(--bar-low); }
+    .bars li { grid-template-areas: "l b" "t b" "s b"; } .bars .l { grid-area: l; } .bars .track { grid-area: t; } .bars b { grid-area: b; align-self: center; } .bars small { grid-area: s; }
+
+    .stairs li { display: grid; grid-template-columns: 5.4rem 1fr; gap: .9rem; align-items: center; min-height: 3.4rem; padding: .5rem .8rem .5rem 0; position: relative; }
+    .stairs li + li { border-top: 1px solid var(--line); }
+    .stairs b { font: 1.6rem/1 var(--billing); letter-spacing: .02em; padding: .45rem .7rem .4rem; border-radius: 4px; background: var(--bar-low); color: #fff; }
+    .stairs li:nth-child(1) b { width: 40%; } .stairs li b { width: auto !important; text-align: center; }
+    .stairs li:nth-child(1) b { background: #6f8fc4; } .stairs li:nth-child(2) b { background: #4f70ab; } .stairs li:nth-child(3) b { background: #35538b; }
+    .stairs li:nth-child(4) b { background: #6d3260; } .stairs li:nth-child(5) b { background: #a1173b; }
+    .stairs li.ours { background: var(--panel-hi); box-shadow: -1rem 0 0 var(--panel-hi), .6rem 0 0 var(--panel-hi); }
+    .stairs li.ours span::after { content: "Our setting"; display: block; font-weight: 600; color: var(--good); }
+
+    .run li, .path li { position: relative; padding: .55rem 0 .55rem 3.1rem; min-height: 3rem; font-size: 1.15rem; }
+    .run { counter-reset: r; } .run li { counter-increment: r; } .run b { font-weight: 600; line-height: 1.9; }
+    .run li::before { content: counter(r); position: absolute; left: 0; top: .5rem; width: 2.1rem; height: 2.1rem; border-radius: 50%; display: grid; place-items: center;
+      background: var(--bar); color: var(--panel); font: 1.35rem/1 var(--billing); z-index: 1; }
+    .run li + li::after, .path li + li::after { content: ""; position: absolute; left: calc(1.05rem - 2px); bottom: calc(100% - .7rem); width: 4px; height: 1.6rem; background: var(--line); }
+    .run .go::before { background: var(--good); }
+    .path li { padding: .8rem 0 .9rem 4.6rem; } .path b { display: block; font-weight: 600; } .path span { color: var(--dim); }
+    .path li::before { content: ""; position: absolute; left: 0; top: .85rem; width: 3.6rem; height: 2.8rem; border-radius: 4px; background:
+      linear-gradient(var(--bar), var(--bar)) .6rem 50% / .5rem 60% no-repeat, var(--panel-hi); z-index: 1; }
+    .path li:nth-child(2)::before { background: linear-gradient(var(--bar), var(--bar)) .6rem 50% / .5rem 60% no-repeat, linear-gradient(var(--bar), var(--bar)) 1.5rem 50% / .5rem 60% no-repeat, var(--panel-hi); }
+    .path li:nth-child(3)::before { background: linear-gradient(var(--cream), var(--cream)) .6rem 50% / .5rem 60% no-repeat, linear-gradient(var(--cream), var(--cream)) 1.5rem 50% / .5rem 60% no-repeat, linear-gradient(var(--cream), var(--cream)) 2.4rem 50% / .5rem 60% no-repeat, var(--burgundy); }
+    .path li + li::after { left: calc(1.8rem - 2px); height: 2rem; bottom: calc(100% - 1rem); }
+
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; } h4 { font-weight: 600; font-size: 1.15rem; margin-bottom: .4rem; }
+    .pair .yes h4 { color: var(--bad); } .pair .no h4 { color: var(--good); }
+    .pair li { padding: .5rem 0; border-top: 1px solid var(--line); line-height: 1.35; }
+    .ways { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; } .ways li, .files a { background: var(--panel); border-radius: 8px; padding: 1.1rem 1.3rem; box-shadow: 5px 5px 0 var(--shadow); }
+    .ways code { display: inline-block; font-size: 1.15rem; background: var(--film); color: var(--cream); padding: .3rem .7rem; } .ways b { display: block; margin: .7rem 0 .1rem; font-weight: 600; font-size: 1.2rem; } .ways span { color: var(--dim); }
+    .files { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.2rem; margin-bottom: 1.8rem; }
+    .files a { display: block; height: 100%; text-decoration: none; color: var(--ink); } .files b { display: block; font-weight: 600; color: var(--link); text-decoration: underline; overflow-wrap: anywhere; } .files span { color: var(--dim); }
+    .files a:hover b { color: var(--ink); }
+
+    .moment { border-top: 1px solid var(--line); } .fold { background: var(--panel); border-radius: 8px; box-shadow: 5px 5px 0 var(--shadow); }
+    .fold + .fold { margin-top: 1rem; }
+    summary { display: flex; align-items: center; gap: 1rem; min-height: 3.1rem; cursor: pointer; list-style: none; } summary::-webkit-details-marker { display: none; }
+    summary::after { content: ""; width: .6rem; height: .6rem; margin: 0 .4rem 0 auto; flex: none; border: solid var(--dim); border-width: 0 3px 3px 0; transform: rotate(45deg) translate(-2px, -2px); }
+    details[open] > summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
+    .fold > summary { padding: .4rem 1.3rem; } .fold > summary b { font: 1.6rem/1 var(--billing); letter-spacing: .015em; } .fold > summary span { color: var(--dim); } .fold > summary .n { min-width: 1.9rem; padding: .3rem .5rem .22rem; border-radius: 4px; background: var(--bar); color: var(--panel); font: 1.25rem/1 var(--billing); text-align: center; } .fold > summary .names { flex: 1; padding: .3rem 0; line-height: 1.5; } .names i { font-style: normal; display: inline-block; margin-right: 1.1rem; } .fold[open] > summary .names { visibility: hidden; height: 0; padding: 0; } .fold > .note { margin: 0 1.3rem 1.1rem; }
+    summary:hover b { color: var(--link); } .fold > .tbl { margin: 0 1.3rem 1rem; }
+    .moment > summary b { font-weight: 600; flex: 0 0 11.5rem; } .dots { display: flex; flex-wrap: wrap; gap: 5px; } .dots i, .key i { width: .8rem; height: .8rem; border-radius: 2px; border: 2px solid var(--bar); }
+    .dots i.hard, .key i.hard { background: var(--hard); border-color: var(--hard); }
+    .moment ul { padding: 0 0 1rem; } .moment li { padding: .6rem 0 .6rem 1.5rem; position: relative; line-height: 1.4; } .moment li::before { content: ""; position: absolute; left: 0; top: .95rem; width: .8rem; height: .8rem; border-radius: 2px; border: 2px solid var(--bar); box-sizing: border-box; }
+    .moment li.hard::before { background: var(--hard); border-color: var(--hard); }
+    .moment small { display: block; color: var(--dim); font-size: .95rem; } .key { display: grid; gap: .3rem; } .key i { display: inline-block; margin-right: .4rem; vertical-align: -1px; }
+
+    .tbl { overflow-x: auto; } table { width: 100%; border-collapse: collapse; line-height: 1.45; }
+    .card { background: var(--panel); border-radius: 8px; box-shadow: 5px 5px 0 var(--shadow); padding: 1.2rem 1.5rem .6rem; } .card.plain { background: none; box-shadow: none; padding: 0; } .card h3 { margin-bottom: .5rem; }
+    .three { margin-top: 2rem; } .three .rules { grid-template-columns: repeat(3, 1fr); } .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem 2.4rem; align-items: start; } .duo .ways { grid-template-columns: 1fr; gap: .8rem; }
+    tr.ours td:first-child::after { content: "Our setting"; display: block; color: var(--good); }
+    .cols > .tbl, .more > .tbl { background: var(--panel); border-radius: 8px; box-shadow: 5px 5px 0 var(--shadow); padding: .4rem 1.3rem; } .more > .tbl { margin-bottom: 1.8rem; }
+    th, td { text-align: left; vertical-align: top; padding: .75rem 1rem .75rem 0; border-bottom: 1px solid var(--line); } tr:last-child td { border-bottom: 0; }
+    th { color: var(--dim); font-weight: 400; padding-block: .55rem; white-space: nowrap; } td:first-child { font-weight: 600; } td > code:only-child { white-space: nowrap; }
+    td:last-child, th:last-child { padding-right: 0; } #skills td:last-child { max-width: 60rem; }
+
+    @media (min-width: 1101px) { #skills thead, #commands thead { display: none; } :is(#skills, #commands) tbody { display: grid; grid-template-columns: 1fr 1fr; column-gap: 3rem; } :is(#skills, #commands) tr { display: grid; grid-template-columns: 12.5rem 1fr; border-top: 1px solid var(--line); } :is(#skills, #commands) td { border: 0; } }
+    .next { display: inline-flex; align-items: center; gap: .7rem; margin-top: 2rem; padding: 0 1.3rem; min-height: 3.2rem; border-radius: 6px; background: var(--denim); color: var(--cream); text-decoration: none; font: 1.5rem/1 var(--billing); letter-spacing: .02em; }
+    .next:hover { background: var(--tape); color: var(--butter); }
+    .hit { animation: hit 1.6s ease-out; } @keyframes hit { from { background: var(--butter); color: #1d2740; } }
+    #found { display: none; padding-top: 1.4rem; } .searching #found { display: block; } .searching .step.on, .searching .stage, .searching .quick, .searching .mini { display: none; }
+    #found h2 { overflow-wrap: anywhere; font-size: 2.2rem; line-height: 1.25; margin-bottom: .8rem; text-transform: none; } #found h3 { margin: 1.5rem 0 .3rem; }
+    #found a { display: block; padding: .8rem 0; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; max-width: 70rem; } #found a:hover b, #found a:focus-visible b { color: var(--link); text-decoration: underline; }
+    #found b { display: block; font-weight: 600; font-size: 1.15rem; } #found span { color: var(--dim); } #found em { float: right; margin-left: 1rem; font-style: normal; color: var(--dim); } #found button { margin-top: 1.2rem; min-height: 44px; padding: 0 1.2rem; border: 2px solid var(--denim); border-radius: 6px; background: var(--panel); color: var(--ink); font: 600 1rem var(--body); cursor: pointer; } mark { background: var(--butter); color: #1d2740; border-radius: 2px; }
+    .stairs:has(small) li { grid-template-columns: 5.4rem 1fr auto; } .stairs small { text-align: right; font: 1.6rem/1 var(--billing); } .stairs small i { display: block; margin-top: .25rem; color: var(--dim); font: 1rem/1.2 var(--body); }
+    .nb { white-space: nowrap; } #found .answer .tbl { margin-inline: -.8rem; padding-inline: .8rem; }
+    .asks { display: none; position: absolute; z-index: 5; top: calc(100% + .5rem); right: 0; width: 100%; padding: .4rem 0; border-radius: 8px; background: var(--panel); box-shadow: 0 0 0 2px var(--denim), 5px 7px 0 var(--shadow); }
+    .find:focus-within input:placeholder-shown ~ .asks { display: block; }
+    .asks button { display: block; width: 100%; min-height: 44px; padding: 0 1.1rem; border: 0; background: none; color: var(--ink); font: 600 1.05rem var(--body); text-align: left; cursor: pointer; } .asks button:hover, .asks button:focus-visible { background: var(--panel-hi); color: var(--link); outline-offset: -3px; }
+    /* the answer itself, then where else the words turn up */
+    #found.has { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 2.4rem; align-items: start; } .searching #found.has { display: grid; }
+    .answer { padding: 1.5rem 1.8rem 1.6rem; background: var(--panel); border-radius: 8px; box-shadow: 5px 5px 0 var(--shadow); outline-offset: 4px; } #found .answer h2 { margin: .1rem 0 1rem; font-size: 2.6rem; line-height: 1.12; text-wrap: balance; }
+    .answer .from { color: var(--dim); } .answer > .cmd { width: fit-content; margin-bottom: .6rem; } .answer > .full { display: block; font-size: 1.2rem; } .answer > .rules { margin-top: .8rem; } .answer .asked { background: var(--butter); color: #1d2740; box-shadow: -.8rem 0 0 var(--butter), .8rem 0 0 var(--butter); } #found .answer .asked :is(a.ref, span, td, small, small i)  { color: #1d2740; } .answer .asked::after, .answer .asked ::after { color: #1d2740 !important; }
+    .also a span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } #found .asks { position: static; display: grid; max-width: 30rem; margin-top: 1.2rem; } #found .asks button { margin: 0; border: 0; border-radius: 0; background: none; font-size: 1.05rem; } .answer :is(.fig, .card, .tbl, .fold) { margin-top: .8rem; padding: 0; background: none; box-shadow: none; } #found .answer .cmd button { margin: 0; border-width: 0 0 0 1px; border-radius: 0; background: var(--film-2); color: var(--cream); }
+    #found .answer .cp { margin: 0; min-height: 0; padding: 0; border: 0; background: none; font: inherit; } #found .answer a.ref { display: inline; padding: 0; border: 0; color: var(--link); } #found .answer :is(b, span, em) { float: none; } #found .answer .bars b { font: 2.3rem/1 var(--poster); } #found .answer .stairs b { font: 1.6rem/1 var(--billing); color: #fff; } #found .answer .stairs span { color: inherit; } #found .answer .bars .l { color: inherit; }
+    #found .answer .open { display: inline-flex; align-items: center; margin-top: 1.3rem; min-height: 44px; padding: 0 1.2rem; border: 2px solid var(--denim); border-radius: 6px; font: 1.3rem/1 var(--billing); letter-spacing: .02em; } #found .answer .open:hover { background: var(--denim); color: var(--cream); }
+    #found .also h2 { font: 1.75rem/1.1 var(--billing); letter-spacing: .015em; margin: .5rem 0 .8rem; }
+    footer { max-width: 118rem; margin: 0 auto; padding: 0 var(--gut) 2.5rem; color: var(--dim); font-size: 1rem; }
+
+    @media (max-width: 1500px) { .slim .film svg { width: 3.4rem; } .slim .cap { font-size: 1.2rem; } .quick code { font-size: .92rem; } } @media (max-width: 1180px) { .stage { padding-inline: var(--gut); } .reel, .slim .film svg { display: none; } .slim .film a { justify-content: center; padding: 0 .3rem; } .back-run { padding-inline: 0; } .quick { grid-template-columns: 1fr 1fr; } .quick > .costs { grid-column: 1 / -1; } }
+    @media (max-width: 1100px) { .cols, .duo { grid-template-columns: 1fr; } .three .rules { grid-template-columns: 1fr 1fr; } .cols .fig { grid-row: auto; } .cols .next { order: 2; justify-self: start; } }
+    @media (max-width: 1100px) { #found.has { grid-template-columns: 1fr; gap: 1.4rem; } }
+    @media (max-width: 720px) { .asks { width: calc(100vw - 2 * var(--gut)); } #found { padding-top: 1rem; } .answer { padding: 1.1rem 1.1rem 1.2rem; } #found .answer h2 { font-size: 2rem; } .stairs:has(small) li { grid-template-columns: 5rem 1fr auto; gap: .7rem; } .also a span { -webkit-line-clamp: 3; } }
+    @media (max-width: 720px) {
+      html { scroll-padding-top: 7rem; } .bar { gap: .6rem; min-height: 3.5rem; } .back { padding-right: .3rem; } .mark { width: 2rem; height: 2rem; } h1 { font-size: 1.5rem; white-space: nowrap; }
+      .find { width: auto; flex: 1; } .find input { padding: 0 .7rem; } .find:not(:focus-within) input::placeholder { color: transparent; } .find:not(:focus-within) input:placeholder-shown { background: var(--cream) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2359627a' stroke-width='2.500' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='6.500'/%3E%3Cpath d='M15 15l6 6'/%3E%3C/svg%3E") .7rem center / 1.4rem no-repeat; }
+      .find kbd { display: none; } .stage { padding-top: 1rem; padding-bottom: .8rem; } .film { grid-template-columns: repeat(3, 1fr); margin-inline: calc(var(--gut) * -1); gap: .5rem; padding-inline: .5rem; }
+      .cap { font-size: 1.3rem; gap: .3rem; padding: .4rem .1rem .1rem; }
+      h2 { font-size: 2.4rem; } .lead { font-size: 1.2rem; flex-basis: 100%; } .head { padding-top: .3rem; } .cmd { width: 100%; justify-content: space-between; }
+      .rules, .three .rules { grid-template-columns: 1fr; } .card { padding: 1.1rem 1.1rem .4rem; } .back-run { font-size: 1.35rem; padding-block: .6rem .5rem; } .quick { grid-template-columns: 1fr; gap: .7rem; } .quick > div { padding: .7rem .9rem .75rem; } .quick h2 { font-size: 1.4rem; } .scale b { font-size: 1.5rem; } .scale { gap: .2rem .5rem; } .scale span { font-size: .95rem; } #typical { order: -1; }
+      .slim .stage { display: none; } .slim:not(.searching) .mini { transform: none; visibility: visible; } .slim:not(.searching) main { padding-top: 48px; } .home { gap: .5rem; } .fig { padding: 1.1rem 1.1rem 1.2rem; } .ways { grid-template-columns: 1fr; } .pair { gap: 1rem; }
+      .fold > summary { flex-wrap: wrap; gap: 0 .7rem; padding: .7rem 1.1rem; position: relative; padding-right: 2.6rem; } .fold > summary::after { position: absolute; right: 1.1rem; top: 1.4rem; } .fold > summary .names { flex: 1 1 100%; }
+      .moment > summary { flex-wrap: wrap; gap: .3rem .9rem; padding: .6rem 2rem .6rem 0; position: relative; } .moment > summary::after { position: absolute; right: .2rem; top: 1.1rem; } .moment > summary b { flex-basis: auto; } .fold > .tbl { margin-inline: 1.1rem; }
+      thead { display: none; } tr { display: block; padding: .8rem 0; border-bottom: 1px solid var(--line); } tr:last-child { border-bottom: 0; } td { display: block; padding: .1rem 0; border: 0; } td:empty { display: none; }
+      td[data-label]:nth-child(n+3):not(:last-child)::before, #mcp td:nth-child(n+2)::before { content: attr(data-label) ": "; color: var(--dim); }
+.mini div { padding: 0 3rem 0 .4rem; -webkit-mask: linear-gradient(90deg, #000 calc(100% - 3.5rem), transparent); mask: linear-gradient(90deg, #000 calc(100% - 3.5rem), transparent); }
     }
-    .unv { color: var(--warn); font-size: .85em; }
-    footer { max-width: 920px; margin: 0 auto; padding: 1.2rem 20px 3rem; color: var(--dim); font-size: .86rem; }
+    @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }
   </style>
 </head>
 <body>
-  <header class="top"><div>
-    <a class="back" href="/">&larr; Shelf</a>
-    <span class="mark" aria-hidden="true"><i></i></span>
-    <h1>AI Hub</h1>
-    <p>How we work with Claude: the method, the setup, what it costs, and where the research lives. Tables marked
-      <span class="gen">live</span> are rebuilt from the real config by a script; every prose section names the
-      source it was checked against and when.</p>
-  </div></header>
+  <header class="top">
+    <div class="bar">
+      <a class="back" href="/" aria-label="Back to the shelf"><span aria-hidden="true">&larr;</span> Shelf</a>
+      <a class="home" href="#" aria-label="AI Hub, first screen"><span class="mark" aria-hidden="true"></span><h1>AI Hub</h1></a>
+      <form class="find" role="search"><input id="q" type="search" placeholder="Ask: which model, how much" aria-label="Ask or search the method" autocomplete="off" spellcheck="false"><kbd aria-hidden="true">/</kbd><div class="asks"><button type="button">Which model?</button><button type="button">How much does a job cost?</button><button type="button">How hard should Claude think?</button><button type="button">When do I use an agent?</button><button type="button">What do the guards do?</button><button type="button">What do I run before shipping?</button><button type="button">How do I start over?</button></div></form>
+    </div>
+    <nav class="mini" aria-label="Steps, short"><div>
+      <a href="#lookup">Look up</a>
+      <a href="#plan">Plan</a>
+      <a href="#build">Build</a>
+      <a href="#check">Check</a>
+      <a href="#ship">Ship</a>
+      <a href="#log">Write it down</a>
+      <a href="#cost">What it costs</a>
+    </div></nav>
+  </header>
 
-  <nav class="toc" aria-label="Sections">
-    <ul>
-      <li><a href="#method">Method</a></li>
-      <li><a href="#models">Models &amp; effort</a></li>
-      <li><a href="#cost">Context &amp; cost</a></li>
-      <li><a href="#tools">Tools</a></li>
-      <li><a href="#research">Research</a></li>
-      <li><a href="#shipping">Shipping &amp; safety</a></li>
-      <li><a href="#templates">Templates</a></li>
-    </ul>
-  </nav>
+  <div class="stage">
+    <svg class="reel left" viewBox="0 0 320 320" aria-hidden="true"><circle cx="160" cy="160" r="158" fill="var(--film)"/><circle cx="160" cy="160" r="140" fill="none" stroke="var(--film-2)" stroke-width="2"/><circle cx="160" cy="160" r="128" fill="none" stroke="var(--film-2)" stroke-width="2"/><circle cx="160" cy="160" r="116" fill="var(--reel)"/><g class="holes" fill="var(--reel-hole)"><circle cx="160" cy="88" r="27"/><circle cx="228.500" cy="137.800" r="27"/><circle cx="202.300" cy="218.200" r="27"/><circle cx="117.700" cy="218.200" r="27"/><circle cx="91.500" cy="137.800" r="27"/></g><circle cx="160" cy="160" r="24" fill="var(--film)"/><circle cx="160" cy="160" r="8" fill="var(--reel)"/></svg><svg class="reel right" viewBox="0 0 320 320" aria-hidden="true"><circle cx="160" cy="160" r="158" fill="var(--film)"/><circle cx="160" cy="160" r="140" fill="none" stroke="var(--film-2)" stroke-width="2"/><circle cx="160" cy="160" r="128" fill="none" stroke="var(--film-2)" stroke-width="2"/><circle cx="160" cy="160" r="116" fill="var(--reel)"/><g class="holes" fill="var(--reel-hole)"><circle cx="160" cy="88" r="27"/><circle cx="228.500" cy="137.800" r="27"/><circle cx="202.300" cy="218.200" r="27"/><circle cx="117.700" cy="218.200" r="27"/><circle cx="91.500" cy="137.800" r="27"/></g><circle cx="160" cy="160" r="24" fill="var(--film)"/><circle cx="160" cy="160" r="8" fill="var(--reel)"/></svg>
+    <nav class="film" aria-label="How we work with Claude">
+      <a href="#lookup"><svg viewBox="0 0 240 150" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><rect x="0" y="0" width="240" height="150" fill="#2b4677"/><path d="M0 0H240V60Q120 95 0 60Z" fill="#35538b"/><rect x="24" y="16" width="200" height="134" fill="#1b2c50"/><rect x="18" y="10" width="200" height="140" fill="#8a5a33"/><rect x="18" y="10" width="200" height="6" fill="#b27a48"/><rect x="24.0" y="20" width="35" height="38" fill="#c08a54"/><rect x="24.0" y="20" width="35" height="3" fill="#dcae78"/><rect x="32.0" y="28" width="19" height="10" fill="#f8f4ea"/><rect x="34.0" y="32" width="11" height="1.6" fill="#8a8470"/><rect x="37.0" y="45" width="9" height="4" fill="#f3dd94" rx="2"/><rect x="62.4" y="20" width="35" height="38" fill="#c08a54"/><rect x="62.4" y="20" width="35" height="3" fill="#dcae78"/><rect x="70.4" y="28" width="19" height="10" fill="#f8f4ea"/><rect x="72.4" y="32" width="11" height="1.6" fill="#8a8470"/><rect x="75.4" y="45" width="9" height="4" fill="#f3dd94" rx="2"/><rect x="100.8" y="20" width="35" height="38" fill="#c08a54"/><rect x="100.8" y="20" width="35" height="3" fill="#dcae78"/><rect x="108.8" y="28" width="19" height="10" fill="#f8f4ea"/><rect x="110.8" y="32" width="11" height="1.6" fill="#8a8470"/><rect x="113.8" y="45" width="9" height="4" fill="#f3dd94" rx="2"/><rect x="139.2" y="20" width="35" height="38" fill="#c08a54"/><rect x="139.2" y="20" width="35" height="3" fill="#dcae78"/><rect x="147.2" y="28" width="19" height="10" fill="#f8f4ea"/><rect x="149.2" y="32" width="11" height="1.6" fill="#8a8470"/><rect x="152.2" y="45" width="9" height="4" fill="#f3dd94" rx="2"/><rect x="177.6" y="20" width="35" height="38" fill="#c08a54"/><rect x="177.6" y="20" width="35" height="3" fill="#dcae78"/><rect x="185.6" y="28" width="19" height="10" fill="#f8f4ea"/><rect x="187.6" y="32" width="11" height="1.6" fill="#8a8470"/><rect x="190.6" y="45" width="9" height="4" fill="#f3dd94" rx="2"/><rect x="24.0" y="63" width="35" height="38" fill="#c08a54"/><rect x="24.0" y="63" width="35" height="3" fill="#dcae78"/><rect x="32.0" y="71" width="19" height="10" fill="#f8f4ea"/><rect x="34.0" y="75" width="11" height="1.6" fill="#8a8470"/><rect x="37.0" y="88" width="9" height="4" fill="#f3dd94" rx="2"/><rect x="62.4" y="63" width="35" height="38" fill="#c08a54"/><rect x="62.4" y="63" width="35" height="3" fill="#dcae78"/><rect x="70.4" y="71" width="19" height="10" fill="#f8f4ea"/><rect x="72.4" y="75" width="11" height="1.6" fill="#8a8470"/><rect x="75.4" y="88" width="9" height="4" fill="#f3dd94" rx="2"/><rect x="100.8" y="63" width="35" height="38" fill="#3b2415"/><rect x="139.2" y="63" width="35" height="38" fill="#c08a54"/><rect x="139.2" y="63" width="35" height="3" fill="#dcae78"/><rect x="147.2" y="71" width="19" height="10" fill="#f8f4ea"/><rect x="149.2" y="75" width="11" height="1.6" fill="#8a8470"/><rect x="152.2" y="88" width="9" height="4" fill="#f3dd94" rx="2"/><rect x="177.6" y="63" width="35" height="38" fill="#c08a54"/><rect x="177.6" y="63" width="35" height="3" fill="#dcae78"/><rect x="185.6" y="71" width="19" height="10" fill="#f8f4ea"/><rect x="187.6" y="75" width="11" height="1.6" fill="#8a8470"/><rect x="190.6" y="88" width="9" height="4" fill="#f3dd94" rx="2"/><rect x="24.0" y="106" width="35" height="38" fill="#c08a54"/><rect x="24.0" y="106" width="35" height="3" fill="#dcae78"/><rect x="32.0" y="114" width="19" height="10" fill="#f8f4ea"/><rect x="34.0" y="118" width="11" height="1.6" fill="#8a8470"/><rect x="37.0" y="131" width="9" height="4" fill="#f3dd94" rx="2"/><rect x="62.4" y="106" width="35" height="38" fill="#c08a54"/><rect x="62.4" y="106" width="35" height="3" fill="#dcae78"/><rect x="70.4" y="114" width="19" height="10" fill="#f8f4ea"/><rect x="72.4" y="118" width="11" height="1.6" fill="#8a8470"/><rect x="75.4" y="131" width="9" height="4" fill="#f3dd94" rx="2"/><rect x="100.8" y="106" width="35" height="38" fill="#c08a54"/><rect x="100.8" y="106" width="35" height="3" fill="#dcae78"/><rect x="108.8" y="114" width="19" height="10" fill="#f8f4ea"/><rect x="110.8" y="118" width="11" height="1.6" fill="#8a8470"/><rect x="113.8" y="131" width="9" height="4" fill="#f3dd94" rx="2"/><rect x="139.2" y="106" width="35" height="38" fill="#c08a54"/><rect x="139.2" y="106" width="35" height="3" fill="#dcae78"/><rect x="147.2" y="114" width="19" height="10" fill="#f8f4ea"/><rect x="149.2" y="118" width="11" height="1.6" fill="#8a8470"/><rect x="152.2" y="131" width="9" height="4" fill="#f3dd94" rx="2"/><rect x="177.6" y="106" width="35" height="38" fill="#c08a54"/><rect x="177.6" y="106" width="35" height="3" fill="#dcae78"/><rect x="185.6" y="114" width="19" height="10" fill="#f8f4ea"/><rect x="187.6" y="118" width="11" height="1.6" fill="#8a8470"/><rect x="190.6" y="131" width="9" height="4" fill="#f3dd94" rx="2"/><path d="M96 77 L142 77 L160 104 L78 104Z" fill="#5a3820"/><rect x="97.0" y="64.0" width="44" height="24" fill="#e9dfc5" rx="1.5"/><rect x="94.0" y="65.6" width="50" height="27" fill="#f8f4ea" rx="1.5"/><rect x="91.0" y="73.2" width="56" height="24" fill="#e9dfc5" rx="1.5"/><rect x="88.0" y="73.8" width="62" height="28" fill="#f8f4ea" rx="1.5"/><rect x="85.0" y="81.4" width="68" height="25" fill="#efe6cf" rx="1.5"/><rect x="99" y="60" width="16" height="9" fill="#a1173b" rx="1.5"/><rect x="95" y="76" width="34" height="2" fill="#a39b84"/><rect x="95" y="82" width="48" height="2" fill="#c3bba4"/><rect x="95" y="88" width="40" height="2" fill="#c3bba4"/><rect x="82" y="108" width="84" height="38" fill="#0b1326" opacity=".35"/><rect x="76" y="102" width="86" height="38" fill="#d29b62"/><rect x="76" y="102" width="86" height="4" fill="#eabf8a"/><rect x="98" y="110" width="42" height="14" fill="#f8f4ea"/><rect x="103" y="115" width="25" height="2.4" fill="#6d6650"/><rect x="110" y="129" width="18" height="6" fill="#f3dd94" rx="3"/></svg><span class="cap"><i>1</i> Look up</span></a>
+      <a href="#plan"><svg viewBox="0 0 240 150" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><rect x="0" y="0" width="240" height="150" fill="#efd27c"/><path d="M0 150 V96 L240 40 V150Z" fill="#e4bf5c"/><g transform="rotate(-5 120 80)"><rect x="38" y="20" width="172" height="124" fill="#b98d35" opacity=".55"/><rect x="32" y="14" width="172" height="124" fill="#f8f4ea"/><rect x="44" y="26" width="44" height="32" fill="#dfe5ef"/><rect x="96" y="26" width="44" height="32" fill="#dfe5ef"/><rect x="148" y="26" width="44" height="32" fill="#dfe5ef"/><path d="M44 58 L58 40 L68 50 L76 42 L88 58Z" fill="#35538b"/><circle cx="78" cy="34" r="4" fill="#a1173b"/><rect x="104" y="34" width="28" height="18" fill="#1f5f8f"/><rect x="108" y="38" width="16" height="2" fill="#f8f4ea"/><rect x="108" y="43" width="11" height="2" fill="#f8f4ea"/><rect x="112" y="52" width="12" height="4" fill="#1f5f8f"/><path d="M156 58 V38 L170 32 L184 38 V58Z" fill="#b85c3c"/><rect x="166" y="46" width="8" height="12" fill="#f8f4ea"/><rect x="44" y="70" width="12" height="12" fill="none" rx="1" stroke="#1d2740" stroke-width="2"/><rect x="64" y="73" width="92" height="3" fill="#8c93a8"/><rect x="64" y="79" width="55.199999999999996" height="2.4" fill="#bcc1cf"/><rect x="44" y="90" width="12" height="12" fill="none" rx="1" stroke="#1d2740" stroke-width="2"/><rect x="64" y="93" width="72" height="3" fill="#8c93a8"/><rect x="64" y="99" width="43.199999999999996" height="2.4" fill="#bcc1cf"/><rect x="44" y="110" width="12" height="12" fill="none" rx="1" stroke="#1d2740" stroke-width="2"/><rect x="64" y="113" width="84" height="3" fill="#8c93a8"/><rect x="64" y="119" width="50.4" height="2.4" fill="#bcc1cf"/><path d="M46 75 l4 5 l9 -12 M46 95 l4 5 l9 -12" fill="none" stroke="#4ab44a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M170 150 L232 150 L232 74Z" fill="#0190ff" opacity=".5"/><path d="M196 140 L222 140 L222 108Z" fill="#efd27c" opacity=".85"/><g transform="rotate(38 172 96)"><rect x="120" y="93" width="70" height="9" fill="#8a5a1a" opacity=".35" transform="translate(3 5)"/><rect x="120" y="92" width="70" height="4.5" fill="#c4264c"/><rect x="120" y="96.5" width="70" height="4.5" fill="#a1173b"/><path d="M120 92 L106 96.5 L120 101Z" fill="#ecd2a6"/><path d="M110.500 95 L106 96.500 L110.500 98Z" fill="#1d2740"/><rect x="190" y="92" width="9" height="9" fill="#c9ced9"/><rect x="199" y="92" width="8" height="9" fill="#e58ba0" rx="2"/></g></svg><span class="cap"><i>2</i> Plan</span></a>
+      <a href="#build"><svg viewBox="0 0 240 150" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><rect x="0" y="0" width="240" height="150" fill="#1f5f8f"/><circle cx="190" cy="34" r="54" fill="#2a71a6"/><rect x="0" y="118" width="240" height="32" fill="#8a4a30"/><rect x="0" y="118" width="240" height="4" fill="#b85c3c"/><rect x="58" y="14" width="140" height="98" fill="#123a59" rx="8"/><rect x="50" y="8" width="140" height="98" fill="#e9e0cb" rx="8"/><rect x="50" y="96" width="140" height="10" fill="#cfc4a8" rx="5"/><rect x="62" y="18" width="116" height="74" fill="#1d2740" rx="5"/><path d="M62 23 q0 -5 5 -5 h50 l-40 74 h-10 q-5 0 -5 -5Z" fill="#ffffff" opacity=".05"/><rect x="70" y="27" width="26" height="4" fill="#0190ff" rx="1"/><rect x="101" y="27" width="38" height="4" fill="#f8f4ea" rx="1"/><rect x="78" y="37" width="18" height="4" fill="#4ab44a" rx="1"/><rect x="101" y="37" width="30" height="4" fill="#f3dd94" rx="1"/><rect x="78" y="47" width="44" height="4" fill="#f8f4ea" rx="1"/><rect x="127" y="47" width="14" height="4" fill="#0190ff" rx="1"/><rect x="86" y="57" width="24" height="4" fill="#f3dd94" rx="1"/><rect x="115" y="57" width="30" height="4" fill="#f8f4ea" rx="1"/><rect x="78" y="67" width="34" height="4" fill="#4ab44a" rx="1"/><rect x="70" y="77" width="12" height="4" fill="#f8f4ea" rx="1"/><rect x="87" y="74" width="6" height="9" fill="#4ab44a"/><rect x="104" y="106" width="32" height="8" fill="#b8ad92"/><rect x="88" y="113" width="64" height="6" fill="#cfc4a8" rx="2"/><rect x="46" y="129" width="140" height="15" fill="#4f2817" rx="3" opacity=".6"/><rect x="42" y="125" width="140" height="15" fill="#e9e0cb" rx="3"/><rect x="47.0" y="127.5" width="8" height="2.8" fill="#a1173b" rx="0.8"/><rect x="57.2" y="127.5" width="8" height="2.8" fill="#b8ad92" rx="0.8"/><rect x="67.4" y="127.5" width="8" height="2.8" fill="#b8ad92" rx="0.8"/><rect x="77.6" y="127.5" width="8" height="2.8" fill="#b8ad92" rx="0.8"/><rect x="87.8" y="127.5" width="8" height="2.8" fill="#b8ad92" rx="0.8"/><rect x="98.0" y="127.5" width="8" height="2.8" fill="#9d9379" rx="0.8"/><rect x="108.19999999999999" y="127.5" width="8" height="2.8" fill="#b8ad92" rx="0.8"/><rect x="118.39999999999999" y="127.5" width="8" height="2.8" fill="#b8ad92" rx="0.8"/><rect x="128.6" y="127.5" width="8" height="2.8" fill="#b8ad92" rx="0.8"/><rect x="138.8" y="127.5" width="8" height="2.8" fill="#b8ad92" rx="0.8"/><rect x="149.0" y="127.5" width="8" height="2.8" fill="#9d9379" rx="0.8"/><rect x="159.2" y="127.5" width="8" height="2.8" fill="#b8ad92" rx="0.8"/><rect x="169.39999999999998" y="127.5" width="8" height="2.8" fill="#b8ad92" rx="0.8"/><rect x="47.0" y="131.5" width="8" height="2.8" fill="#b8ad92" rx="0.8"/><rect x="57.2" y="131.5" width="8" height="2.8" fill="#b8ad92" rx="0.8"/><rect x="67.4" y="131.5" width="8" height="2.8" fill="#b8ad92" rx="0.8"/><rect x="77.6" y="131.5" width="8" height="2.8" fill="#b8ad92" rx="0.8"/><rect x="87.8" y="131.5" width="8" height="2.8" fill="#9d9379" rx="0.8"/><rect x="98.0" y="131.5" width="8" height="2.8" fill="#b8ad92" rx="0.8"/><rect x="108.19999999999999" y="131.5" width="8" height="2.8" fill="#b8ad92" rx="0.8"/><rect x="118.39999999999999" y="131.5" width="8" height="2.8" fill="#b8ad92" rx="0.8"/><rect x="128.6" y="131.5" width="8" height="2.8" fill="#b8ad92" rx="0.8"/><rect x="138.8" y="131.5" width="8" height="2.8" fill="#9d9379" rx="0.8"/><rect x="149.0" y="131.5" width="8" height="2.8" fill="#b8ad92" rx="0.8"/><rect x="159.2" y="131.5" width="8" height="2.8" fill="#b8ad92" rx="0.8"/><rect x="169.39999999999998" y="131.5" width="8" height="2.8" fill="#b8ad92" rx="0.8"/><rect x="47.0" y="135.5" width="8" height="2.8" fill="#b8ad92" rx="0.8"/><rect x="57.2" y="135.5" width="8" height="2.8" fill="#b8ad92" rx="0.8"/><rect x="67.4" y="135.5" width="8" height="2.8" fill="#b8ad92" rx="0.8"/><rect x="77.6" y="135.5" width="8" height="2.8" fill="#9d9379" rx="0.8"/><rect x="87.8" y="135.5" width="8" height="2.8" fill="#b8ad92" rx="0.8"/><rect x="98.0" y="135.5" width="8" height="2.8" fill="#b8ad92" rx="0.8"/><rect x="108.19999999999999" y="135.5" width="8" height="2.8" fill="#b8ad92" rx="0.8"/><rect x="118.39999999999999" y="135.5" width="8" height="2.8" fill="#b8ad92" rx="0.8"/><rect x="128.6" y="135.5" width="8" height="2.8" fill="#9d9379" rx="0.8"/><rect x="138.8" y="135.5" width="8" height="2.8" fill="#b8ad92" rx="0.8"/><rect x="149.0" y="135.5" width="8" height="2.8" fill="#b8ad92" rx="0.8"/><rect x="159.2" y="135.5" width="8" height="2.8" fill="#b8ad92" rx="0.8"/><rect x="169.39999999999998" y="135.5" width="8" height="2.8" fill="#b8ad92" rx="0.8"/><rect x="202" y="100" width="20" height="20" fill="#a1173b" rx="2"/><path d="M222 104 q9 0 9 6 q0 7 -9 7" fill="none" stroke="#a1173b" stroke-width="3.500"/><rect x="202" y="100" width="20" height="4" fill="#d14a6b"/></svg><span class="cap"><i>3</i> Build</span></a>
+      <a href="#check"><svg viewBox="0 0 240 150" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><rect x="0" y="0" width="240" height="150" fill="#8c1433"/><path d="M0 0H240V40L0 110Z" fill="#a1173b"/><g transform="rotate(-16 120 75)"><rect x="-24" y="42" width="300" height="74" fill="#4d0a1c" opacity=".6"/><rect x="-30" y="35" width="300" height="74" fill="#1d2740"/><rect x="-26" y="39" width="8" height="7" fill="#d9b7a5" rx="1.5"/><rect x="-26" y="98" width="8" height="7" fill="#d9b7a5" rx="1.5"/><rect x="-10" y="39" width="8" height="7" fill="#d9b7a5" rx="1.5"/><rect x="-10" y="98" width="8" height="7" fill="#d9b7a5" rx="1.5"/><rect x="6" y="39" width="8" height="7" fill="#d9b7a5" rx="1.5"/><rect x="6" y="98" width="8" height="7" fill="#d9b7a5" rx="1.5"/><rect x="22" y="39" width="8" height="7" fill="#d9b7a5" rx="1.5"/><rect x="22" y="98" width="8" height="7" fill="#d9b7a5" rx="1.5"/><rect x="38" y="39" width="8" height="7" fill="#d9b7a5" rx="1.5"/><rect x="38" y="98" width="8" height="7" fill="#d9b7a5" rx="1.5"/><rect x="54" y="39" width="8" height="7" fill="#d9b7a5" rx="1.5"/><rect x="54" y="98" width="8" height="7" fill="#d9b7a5" rx="1.5"/><rect x="70" y="39" width="8" height="7" fill="#d9b7a5" rx="1.5"/><rect x="70" y="98" width="8" height="7" fill="#d9b7a5" rx="1.5"/><rect x="86" y="39" width="8" height="7" fill="#d9b7a5" rx="1.5"/><rect x="86" y="98" width="8" height="7" fill="#d9b7a5" rx="1.5"/><rect x="102" y="39" width="8" height="7" fill="#d9b7a5" rx="1.5"/><rect x="102" y="98" width="8" height="7" fill="#d9b7a5" rx="1.5"/><rect x="118" y="39" width="8" height="7" fill="#d9b7a5" rx="1.5"/><rect x="118" y="98" width="8" height="7" fill="#d9b7a5" rx="1.5"/><rect x="134" y="39" width="8" height="7" fill="#d9b7a5" rx="1.5"/><rect x="134" y="98" width="8" height="7" fill="#d9b7a5" rx="1.5"/><rect x="150" y="39" width="8" height="7" fill="#d9b7a5" rx="1.5"/><rect x="150" y="98" width="8" height="7" fill="#d9b7a5" rx="1.5"/><rect x="166" y="39" width="8" height="7" fill="#d9b7a5" rx="1.5"/><rect x="166" y="98" width="8" height="7" fill="#d9b7a5" rx="1.5"/><rect x="182" y="39" width="8" height="7" fill="#d9b7a5" rx="1.5"/><rect x="182" y="98" width="8" height="7" fill="#d9b7a5" rx="1.5"/><rect x="198" y="39" width="8" height="7" fill="#d9b7a5" rx="1.5"/><rect x="198" y="98" width="8" height="7" fill="#d9b7a5" rx="1.5"/><rect x="214" y="39" width="8" height="7" fill="#d9b7a5" rx="1.5"/><rect x="214" y="98" width="8" height="7" fill="#d9b7a5" rx="1.5"/><rect x="230" y="39" width="8" height="7" fill="#d9b7a5" rx="1.5"/><rect x="230" y="98" width="8" height="7" fill="#d9b7a5" rx="1.5"/><rect x="246" y="39" width="8" height="7" fill="#d9b7a5" rx="1.5"/><rect x="246" y="98" width="8" height="7" fill="#d9b7a5" rx="1.5"/><rect x="262" y="39" width="8" height="7" fill="#d9b7a5" rx="1.5"/><rect x="262" y="98" width="8" height="7" fill="#d9b7a5" rx="1.5"/><rect x="-22" y="50" width="66" height="44" fill="#1f5f8f"/><path d="M-22 94 L-2 70 L11 82 L24 66 L44 94Z" fill="#0b1326" opacity=".35"/><rect x="52" y="50" width="66" height="44" fill="#efd27c"/><path d="M52 94 L72 70 L85 82 L98 66 L118 94Z" fill="#0b1326" opacity=".35"/><rect x="126" y="50" width="66" height="44" fill="#35538b"/><path d="M126 94 L146 70 L159 82 L172 66 L192 94Z" fill="#0b1326" opacity=".35"/><rect x="200" y="50" width="66" height="44" fill="#b85c3c"/><path d="M200 94 L220 70 L233 82 L246 66 L266 94Z" fill="#0b1326" opacity=".35"/></g><g transform="rotate(38 128 70)"><rect x="180" y="66" width="74" height="18" fill="#4d0a1c" rx="9" opacity=".6"/><rect x="182" y="61" width="72" height="18" fill="#c08a54" rx="9"/><rect x="182" y="61" width="72" height="7" fill="#dcae78" rx="4"/><rect x="172" y="64" width="14" height="12" fill="#cfc4a8"/></g><circle cx="134" cy="76" r="47" fill="#4d0a1c" opacity=".5"/><circle cx="128" cy="70" r="47" fill="#e9e0cb"/><circle cx="128" cy="70" r="39" fill="#cfe3f3"/><path d="M98 95 L118 62 L132 80 L146 56 L160 92 A39 39 0 0 1 98 95Z" fill="#35538b"/><path d="M106 72 L122 88 L152 50" fill="none" stroke="#f8f4ea" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><path d="M106 72 L122 88 L152 50" fill="none" stroke="#4ab44a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M97 58 A34 34 0 0 1 118 38" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/></svg><span class="cap"><i>4</i> Check</span></a>
+      <a href="#ship"><svg viewBox="0 0 240 150" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><rect x="0" y="0" width="240" height="150" fill="#c9714e"/><rect x="0" y="0" width="240" height="34" fill="#b85c3c"/><rect x="0" y="34" width="240" height="3" fill="#9c4a2e"/><rect x="0" y="126" width="240" height="10" fill="#e0b27a"/><rect x="0" y="136" width="240" height="14" fill="#7a4527"/><rect x="10" y="48" width="26" height="82" fill="#5d2f1b" rx="2" opacity=".45"/><rect x="6" y="44" width="26" height="82" fill="#35538b" rx="2"/><rect x="6" y="44" width="3" height="82" fill="#fff" rx="1" opacity=".22"/><rect x="11" y="56" width="16" height="36.08" fill="#f8f4ea" rx="1"/><rect x="14" y="62" width="10" height="3" fill="#35538b"/><rect x="14" y="69" width="10" height="3" fill="#35538b"/><rect x="11" y="108" width="16" height="3" fill="#f8f4ea"/><rect x="11" y="114" width="16" height="3" fill="#f8f4ea"/><rect x="37" y="52" width="22" height="78" fill="#5d2f1b" rx="2" opacity=".45"/><rect x="33" y="48" width="22" height="78" fill="#e9e0cb" rx="2"/><rect x="33" y="48" width="3" height="78" fill="#fff" rx="1" opacity=".22"/><rect x="38" y="60" width="12" height="34.32" fill="#a1173b" rx="1"/><rect x="41" y="66" width="6" height="3" fill="#e9e0cb"/><rect x="41" y="73" width="6" height="3" fill="#e9e0cb"/><rect x="38" y="108" width="12" height="3" fill="#a1173b"/><rect x="38" y="114" width="12" height="3" fill="#a1173b"/><rect x="60" y="46" width="26" height="84" fill="#5d2f1b" rx="2" opacity=".45"/><rect x="56" y="42" width="26" height="84" fill="#3f7d4a" rx="2"/><rect x="56" y="42" width="3" height="84" fill="#fff" rx="1" opacity=".22"/><rect x="61" y="54" width="16" height="36.96" fill="#f8f4ea" rx="1"/><rect x="64" y="60" width="10" height="3" fill="#3f7d4a"/><rect x="64" y="67" width="10" height="3" fill="#3f7d4a"/><rect x="61" y="108" width="16" height="3" fill="#f8f4ea"/><rect x="61" y="114" width="16" height="3" fill="#f8f4ea"/><rect x="87" y="50" width="24" height="80" fill="#5d2f1b" rx="2" opacity=".45"/><rect x="83" y="46" width="24" height="80" fill="#a1173b" rx="2"/><rect x="83" y="46" width="3" height="80" fill="#fff" rx="1" opacity=".22"/><rect x="88" y="58" width="14" height="35.2" fill="#f3dd94" rx="1"/><rect x="91" y="64" width="8" height="3" fill="#a1173b"/><rect x="91" y="71" width="8" height="3" fill="#a1173b"/><rect x="88" y="108" width="14" height="3" fill="#f3dd94"/><rect x="88" y="114" width="14" height="3" fill="#f3dd94"/><rect x="109" y="46" width="38" height="80" fill="#8a3f26" opacity=".5"/><rect x="152" y="50" width="24" height="80" fill="#5d2f1b" rx="2" opacity=".45"/><rect x="148" y="46" width="24" height="80" fill="#1f5f8f" rx="2"/><rect x="148" y="46" width="3" height="80" fill="#fff" rx="1" opacity=".22"/><rect x="153" y="58" width="14" height="35.2" fill="#f3dd94" rx="1"/><rect x="156" y="64" width="8" height="3" fill="#1f5f8f"/><rect x="156" y="71" width="8" height="3" fill="#1f5f8f"/><rect x="153" y="108" width="14" height="3" fill="#f3dd94"/><rect x="153" y="114" width="14" height="3" fill="#f3dd94"/><rect x="177" y="46" width="26" height="84" fill="#5d2f1b" rx="2" opacity=".45"/><rect x="173" y="42" width="26" height="84" fill="#f3dd94" rx="2"/><rect x="173" y="42" width="3" height="84" fill="#fff" rx="1" opacity=".22"/><rect x="178" y="54" width="16" height="36.96" fill="#1d2740" rx="1"/><rect x="181" y="60" width="10" height="3" fill="#f3dd94"/><rect x="181" y="67" width="10" height="3" fill="#f3dd94"/><rect x="178" y="108" width="16" height="3" fill="#1d2740"/><rect x="178" y="114" width="16" height="3" fill="#1d2740"/><rect x="204" y="52" width="22" height="78" fill="#5d2f1b" rx="2" opacity=".45"/><rect x="200" y="48" width="22" height="78" fill="#6d3260" rx="2"/><rect x="200" y="48" width="3" height="78" fill="#fff" rx="1" opacity=".22"/><rect x="205" y="60" width="12" height="34.32" fill="#f8f4ea" rx="1"/><rect x="208" y="66" width="6" height="3" fill="#6d3260"/><rect x="208" y="73" width="6" height="3" fill="#6d3260"/><rect x="205" y="108" width="12" height="3" fill="#f8f4ea"/><rect x="205" y="114" width="12" height="3" fill="#f8f4ea"/><g transform="rotate(7 128 40)"><rect x="118" y="6" width="30" height="86" fill="#5d2f1b" rx="2" opacity=".45"/><rect x="114" y="2" width="30" height="86" fill="#f8f4ea" rx="2"/><rect x="114" y="2" width="3" height="86" fill="#fff" rx="1" opacity=".22"/><rect x="119" y="14" width="20" height="37.84" fill="#4ab44a" rx="1"/><rect x="122" y="20" width="14" height="3" fill="#f8f4ea"/><rect x="122" y="27" width="14" height="3" fill="#f8f4ea"/><rect x="119" y="70" width="20" height="3" fill="#4ab44a"/><rect x="119" y="76" width="20" height="3" fill="#4ab44a"/></g><path d="M129 96 v18 M121 107 l8 9 l8 -9" fill="none" stroke="#f8f4ea" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="cap"><i>5</i> Ship</span></a>
+      <a href="#log"><svg viewBox="0 0 240 150" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><rect x="0" y="0" width="240" height="150" fill="#2f6440"/><path d="M0 0H240V30L0 90Z" fill="#3f7d4a"/><path d="M26 40 L214 40 L228 142 L12 142Z" fill="#16351f" opacity=".6"/><path d="M22 32 L208 32 L222 136 L8 136Z" fill="#7c1430"/><path d="M115 34 Q76 20 28 30 L16 128 Q72 116 115 132Z" fill="#f8f4ea"/><path d="M115 34 Q154 20 202 30 L214 128 Q158 116 115 132Z" fill="#efe7d3"/><path d="M115 34 Q104 28 96 27 L92 122 Q106 126 115 132Z" fill="#d8ceb4"/><path d="M34.0 44 Q74 37 108 47" fill="none" stroke="#b9c3d8" stroke-width="1.500"/><path d="M122 47 Q156 37 197.0 44" fill="none" stroke="#b2bccf" stroke-width="1.500"/><path d="M32.4 57 Q74 50 108 60" fill="none" stroke="#b9c3d8" stroke-width="1.500"/><path d="M122 60 Q156 50 198.6 57" fill="none" stroke="#b2bccf" stroke-width="1.500"/><path d="M30.8 70 Q74 63 108 73" fill="none" stroke="#b9c3d8" stroke-width="1.500"/><path d="M122 73 Q156 63 200.2 70" fill="none" stroke="#b2bccf" stroke-width="1.500"/><path d="M29.2 83 Q74 76 108 86" fill="none" stroke="#b9c3d8" stroke-width="1.500"/><path d="M122 86 Q156 76 201.8 83" fill="none" stroke="#b2bccf" stroke-width="1.500"/><path d="M27.6 96 Q74 89 108 99" fill="none" stroke="#b9c3d8" stroke-width="1.500"/><path d="M122 99 Q156 89 203.4 96" fill="none" stroke="#b2bccf" stroke-width="1.500"/><path d="M26.0 109 Q74 102 108 112" fill="none" stroke="#b9c3d8" stroke-width="1.500"/><path d="M122 112 Q156 102 205.0 109" fill="none" stroke="#b2bccf" stroke-width="1.500"/><path d="M48 29 L38 125 M180 27 L190 124" fill="none" stroke="#a1173b" stroke-width="1.500" opacity=".7"/><path d="M52 41 q2.500 -6 5 0 t5 0 q2.500 -4 5 0 t5 0 q2.500 -6 5 0 t5 0 q2.500 -4 5 0 t5 0" fill="none" stroke="#1d2740" stroke-width="2" stroke-linecap="round"/><path d="M51 54 q2.500 -6 5 0 t5 0 q2.500 -4 5 0 t5 0 q2.500 -6 5 0 t5 0" fill="none" stroke="#1d2740" stroke-width="2" stroke-linecap="round"/><path d="M50 67 q2.500 -6 5 0 t5 0 q2.500 -4 5 0 t5 0 q2.500 -6 5 0 t5 0 q2.500 -4 5 0 t5 0 q2.500 -6 5 0 t5 0" fill="none" stroke="#1d2740" stroke-width="2" stroke-linecap="round"/><path d="M49 80 q2.500 -6 5 0 t5 0 q2.500 -4 5 0 t5 0" fill="none" stroke="#1d2740" stroke-width="2" stroke-linecap="round"/><path d="M126 42 q2.500 -6 5 0 t5 0 q2.500 -4 5 0 t5 0 q2.500 -6 5 0 t5 0 q2.500 -4 5 0 t5 0" fill="none" stroke="#35538b" stroke-width="2" stroke-linecap="round"/><path d="M126 55 q2.500 -6 5 0 t5 0 q2.500 -4 5 0 t5 0 q2.500 -6 5 0 t5 0 q2.500 -4 5 0 t5 0 q2.500 -6 5 0 t5 0" fill="none" stroke="#35538b" stroke-width="2" stroke-linecap="round"/><path d="M126 68 q2.500 -6 5 0 t5 0 q2.500 -4 5 0 t5 0" fill="none" stroke="#35538b" stroke-width="2" stroke-linecap="round"/><path d="M112 32 h7 v112 l-3.500 -6 l-3.500 6Z" fill="#f3dd94"/><g transform="rotate(-48 158 66)"><rect x="172" y="68" width="72" height="10" fill="#16351f" rx="5" opacity=".4"/><rect x="170" y="60" width="74" height="11" fill="#1d2740" rx="5"/><rect x="170" y="60" width="74" height="4" fill="#4a5d8c" rx="3"/><rect x="182" y="60" width="5" height="11" fill="#f3dd94"/><path d="M170 60.500 L157 65.500 L170 70.500Z" fill="#f3dd94"/></g></svg><span class="cap"><i>6</i> Write it down</span></a>
+      <a class="seventh" href="#cost"><span class="cap"><i>¢</i> What it costs</span></a>
+    </nav>
+    <p class="back-run">How we work with Claude, in six steps</p>
+  </div>
+  <div class="quick">
+    <div><h2><a href="#models">Which model</a></h2><code id="nowmodel">/model opus</code> <span id="noweffort">at high effort</span><p id="others"></p></div>
+    <div><h2><a href="#ship">Before shipping</a></h2><code>./publish.sh --review-only &lt;project&gt; "message"</code><p>Runs the checks and stops. Then ask the owner</p></div>
+    <div class="costs"><h2><a href="#cost">What a job costs</a></h2><div class="scale" id="scale"></div><p>List prices. The subscription does not bill these</p></div>
+  </div>
 
   <main>
-    <section id="method">
-      <h2>Method</h2>
-      <p class="src">Checked 2026-11-30 against <code>working-method.md</code> and the global <code>CLAUDE.md</code>.</p>
-      <ul class="rules">
-        <li><b>Predict before you run a check.</b> <span class="why">Match confirms, mismatch is information. The one rule here with a controlled trial behind it (Buçinca, Malaya &amp; Gajos, CSCW 2021).</span></li>
-        <li><b>Mark the guess <code>[unverified]</code>.</b> <span class="why">A confident complete answer is the score-optimal move for a model, so a guess has to be made visible (Kalai et al., arXiv 2509.04664, 2025).</span></li>
-        <li><b>Run something instead of re-reading.</b> <span class="why">Self-correction without outside feedback can make answers worse (Huang et al., ICLR 2024). Never add "double-check your work" to a prompt.</span></li>
-        <li><b>Prove a guard fires.</b> <span class="why">Create the condition it catches and watch it catch it; adopting a checklist and it working are different events (Urbach et al., NEJM 2014).</span></li>
-        <li><b>A noisy guard is worse than none.</b> <span class="why">False alarms get safeguards switched off (Parasuraman &amp; Riley 1997). Reviewers flag only what affects correctness or the stated requirements.</span></li>
-        <li><b>Rules that must hold go in hooks.</b> <span class="why"><code>CLAUDE.md</code> is advisory; a hook runs every time (<code>top-teams-claude-code-2026-11.md#V8</code>).</span></li>
-        <li><b>Show the command and its output.</b> <span class="why">Developers measurably slower with AI believed they were faster (METR 2025).</span></li>
-        <li><b>A guess made twice in the same shape needs a checker.</b> <span class="why"><code>check_docs.py</code> exists because we once documented two slash commands that do not exist.</span></li>
-        <li><b>Attempt first.</b> <span class="why">"I can't" is said only after an attempt failed, with the failure quoted.</span></li>
-        <li><b>Ask before anything destructive or outward-facing.</b> <span class="why">Deletions are moved to the machine's one <code>_TRASH/&lt;date&gt;/</code>, never removed.</span></li>
-        <li><b>Corrected twice on the same thing:</b> <code>/clear</code> and rewrite the prompt. <span class="why">A clean session with a better prompt beats a long one carrying corrections.</span></li>
-      </ul>
-      <h3>Rule files loaded in every project <span class="gen">live</span></h3>
-<!-- gen:rules -->
-<div class="tbl"><table>
-<thead><tr><th>Rule file</th><th>Covers</th></tr></thead>
-<tbody>
-<tr><td><code>owner-study.md</code></td><td>Owner study — learn how the owner thinks, and help them think better</td></tr>
-<tr><td><code>plain-english.md</code></td><td>Plain English — say it the way a person would say it</td></tr>
-<tr><td><code>research-practice.md</code></td><td>Research practice — verifying claims about anything</td></tr>
-<tr><td><code>working-method.md</code></td><td>Working method — evidence over effort</td></tr>
-</tbody></table></div>
-<!-- /gen:rules -->
-    </section>
+    <section class="step" id="lookup" aria-labelledby="h-lookup">
+      <div class="head"><h2 id="h-lookup">Look up</h2><p class="lead">Find what we already know before making anything. <small>Our own rules checked on 22 December 2026</small></p><p class="cmd"><code>python3 Library/find.py "&lt;question&gt;"</code></p></div>
+      <div class="cols">
+<ul class="rules">
+<li><b>Ask our library first.</b> <span class="why">Read the one-page card. Open the full brief only if the card falls short, and search the web for what is newer.</span></li>
+<li data-say="current check latest news prices versions up to date"><b>For anything recent, run <code data-copy="python3 Library/fresh.py &quot;&lt;topic&gt;&quot;">Library/fresh.py</code>.</b> <span class="why">News, patches, versions and prices go out of date. Say the date of the newest thing found.</span></li>
+<li><b>Extend a brief before starting one.</b> <span class="why">A guard refuses a new brief until the old ones have been checked.</span></li>
+<li><b><code>/research</code> does the whole job.</b> <span class="why">It plans the question, gathers quotes, checks each one by script, has the result argued against, then files it.</span></li>
+<li data-say="trust claim true fact citation real"><b>Find the sentence in the source.</b> <span class="why">Our most common failure is a real source, on the right subject, that does not say the thing.</span></li>
+<li><b>Use three verdicts: pass, fail, unchecked.</b> <span class="why">Unchecked is not a pass.</span></li>
+</ul>
+<figure class="fig" id="sources" data-say="look up find research search know library where" data-answer="Ask our library first. It held 84% of the facts, a web search 45%." data-cmd="python3 Library/find.py &quot;&lt;question&gt;&quot;"><figcaption>Key facts each source supplied</figcaption>
+<ul class="bars"><li class=""><span class="l">Our full brief</span> <span class="track"><i style="--v:84"></i></span> <b>84%</b> <small>8 cents an answer</small></li>
+<li class=""><span class="l">Its one-page card</span> <span class="track"><i style="--v:82"></i></span> <b>82%</b> <small>3 cents an answer</small></li>
+<li class="low"><span class="l">Live web search</span> <span class="track"><i style="--v:45"></i></span> <b>45%</b> <small>34 cents an answer</small></li></ul>
+<p class="note">Our own test, 19 questions, November 2026. The answer key was drawn from the briefs, which favours them.</p></figure>
+      </div>
 
-    <section id="models">
-      <h2>Models &amp; effort</h2>
-      <p class="src">Checked 2026-11-30 against the global <code>CLAUDE.md</code> ("Effort · Mode · Model") and the briefs cited.</p>
-      <h3>Current settings <span class="gen">live</span></h3>
+    </section>
+    <section class="step" id="plan" aria-labelledby="h-plan">
+      <div class="head"><h2 id="h-plan">Plan</h2><p class="lead">Agree what to build, and how it will be checked. <small>Our own rules checked on 22 December 2026, the model advice on 21 December</small></p><p class="cmd"><code>/plan</code></p></div>
+      <div class="cols">
+<div class="card" id="models" data-say="which model pick choose best opus sonnet coding code" data-group="price cost" data-answer="{model}, at {effort} effort." data-cmd="/model {model}"><h3>Which model</h3>
+<div class="tbl"><table>
+<thead><tr><th>Work</th><th>Model</th><th>Price per million tokens</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Everyday work</td><td><code>/model opus</code></td><td><span class="nb">$4 in, $20 out</span></td><td>Start here. Move up only when Opus at higher effort still falls short. <a class="ref" href="https://platform.claude.com/docs/en/models/fable-5-2/whats-new-fable-5-2" target="_blank" rel="noopener">Model docs</a></td></tr>
+<tr><td>A long build</td><td><code>/model opusplan</code></td><td><span class="nb">$4 in, $20 out,</span> <span class="nb">then $2, $10</span></td><td>Opus plans, then Sonnet carries out the plan. <a class="ref" href="https://code.claude.com/docs/en/model-config" target="_blank" rel="noopener">Model settings</a></td></tr>
+<tr><td>One very hard job</td><td><code>/model fable</code></td><td><span class="nb">$8 in, $40 out</span></td><td>Switch back to <code>opus</code> after, or every later session inherits it.</td></tr>
+<tr data-say="cheapest files haiku quick lookup look up search simple small"><td>Finding, sorting, extracting</td><td>Haiku, set on the agent</td><td><span class="nb">10¢ in, 50¢ out</span></td><td>Fast and cheap. Not for judgement.</td></tr>
+<tr data-say="haiku report writing"><td>Research, review, security</td><td>Opus, or Sonnet on an agent</td><td><span class="nb">$4 in, $20 out,</span> <span class="nb">or $2, $10</span></td><td>These need judgement.</td></tr>
+<tr><td>A session that needs more room</td><td><code>/model opus</code></td><td><span class="nb">$4 in, $20 out</span></td><td>Opus already holds 1M tokens. Our compaction setting is what ends a session sooner. <a class="ref" href="https://code.claude.com/docs/en/model-config" target="_blank" rel="noopener">Model settings</a></td></tr>
+</tbody></table></div><p class="note">Per million tokens read and written, from <a class="ref" href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener">Anthropic’s price list</a> on 22 December 2026. Haiku costs five times more on prompts over 100,000 tokens. The subscription does not bill these.</p></div>
+<figure class="fig" id="effort" data-say="effort level think hard how hard thinking" data-answer="High is our setting. Max costs four times as much." data-cmd="/effort"><figcaption>How hard Claude thinks</figcaption>
+<ol class="stairs"><li data-level="low"><b>low</b> <span>Search, locating, renames</span> <small>50¢ <i>1 minute</i></small></li>
+<li data-level="medium"><b>medium</b> <span>Small edits, reviewing a diff</span> <small>52¢ <i>1 minute</i></small></li>
+<li data-level="high"><b>high</b> <span>Planning, debugging, work across files</span> <small>67¢ <i>1½ minutes</i></small></li>
+<li data-level="xhigh"><b>xhigh</b> <span>Hard, long sessions</span></li>
+<li data-level="max"><b>max</b> <span>One-offs; overthinks routine work</span> <small>$2.91 <i>9 minutes</i></small></li></ol>
+<p class="note">The price is one bug hunt, the average of 32 at each level, at list price. Low, medium and high each found 24 of 32 bugs; max found 26. We have not measured xhigh. For one hard turn, write <code>ultrathink</code> in the prompt and leave the setting alone.</p></figure>
+      </div>
+<div class="more">
+<details class="fold" id="settings"><summary><b>Our settings today</b> <span></span></summary>
 <!-- gen:settings -->
 <div class="tbl"><table>
 <thead><tr><th>Setting</th><th>Value</th><th>Why</th></tr></thead>
 <tbody>
-<tr><td>Model</td><td><code>opus</code></td><td>Set at session start; the model is part of the cache key.</td></tr>
-<tr><td>Effort</td><td><code>high</code></td><td>Main thread. Subagents set their own in frontmatter.</td></tr>
-<tr><td>Compaction window</td><td><code>300,000 tokens</code></td><td>Auto-compacts about 33k tokens before this.</td></tr>
-<tr><td>Output style</td><td><code>Learning</code></td><td></td></tr>
-<tr><td>Worktree base</td><td><code>head</code></td><td><code>head</code>: worktrees carry unpushed commits.</td></tr>
-<tr><td>Plugins</td><td>ponytail</td><td></td></tr>
+<tr><td>Model</td><td><code>opus</code></td><td>Picked at the start of a session.</td></tr>
+<tr><td>Effort</td><td><code>high</code></td><td>For the main session. Each subagent sets its own.</td></tr>
+<tr><td>Compaction</td><td><code>300,000 tokens</code></td><td>The conversation is summed up a little before it reaches this size.</td></tr>
+<tr><td>Output style</td><td><code>Learning</code></td><td>Claude explains its choices as it works.</td></tr>
+<tr><td>Worktree base</td><td><code>head</code></td><td>A worktree starts from the last local commit.</td></tr>
+<tr><td>Plugins</td><td>ponytail</td><td>Switched on for every session.</td></tr>
 </tbody></table></div>
 <!-- /gen:settings -->
-      <h3>Which model</h3>
-      <div class="tbl"><table>
-        <thead><tr><th>Work</th><th>Model</th><th>Why</th></tr></thead>
-        <tbody>
-          <tr><td>Daily driver</td><td><code>/model opus</code></td><td>Start with the latest Opus; move up only when Opus at higher effort still falls short (<code>top-teams-claude-code-2026-11.md#V7</code>).</td></tr>
-          <tr><td>Build-heavy session</td><td><code>/model opusplan</code></td><td>Opus plans, Sonnet carries out the plan.</td></tr>
-          <tr><td>Frontier one-off</td><td><code>/model fable</code></td><td>Then <code>/model opus</code> again, or every later session inherits it.</td></tr>
-          <tr><td>Session that truly needs 1M context</td><td><code>/model opus[1m]</code></td><td>One session only. With 1M, auto-compaction waited until ~700k and sessions peaked at 760k (measured 2026-09-14).</td></tr>
-          <tr><td>Locating, routing, extraction</td><td>Haiku (agent frontmatter)</td><td>Built for "classification, routing, extraction, and subagent tasks" (<code>haiku-5-5.md#2</code>). Review, security and research stay on Sonnet or Opus.</td></tr>
-        </tbody>
-      </table></div>
-      <h3>Effort ladder</h3>
-      <div class="tbl"><table>
-        <thead><tr><th>Level</th><th>For</th></tr></thead>
-        <tbody>
-          <tr><td><code>low</code></td><td>Search, locating, mechanical renames and formats.</td></tr>
-          <tr><td><code>medium</code></td><td>Scoped one- or two-file builders, diff review.</td></tr>
-          <tr><td><code>high</code></td><td>Main thread: planning, multi-file work, debugging. Most of the capability gain is already present here (<code>top-teams-claude-code-2026-11.md#V1</code>).</td></tr>
-          <tr><td><code>xhigh</code></td><td>Genuinely hard cross-repo or long agentic sessions.</td></tr>
-          <tr><td><code>max</code></td><td>Frontier one-offs only; it overthinks structured work.</td></tr>
-        </tbody>
-      </table></div>
-      <p>Keep the main thread at <code>high</code> and push cheap work to cheaper subagents: lowering main-thread effort produces shallow first passes and rework. For one hard turn, put <code>ultrathink</code> in the prompt instead of changing effort.</p>
+</details>
+<div class="three"><ul class="rules">
+<li data-say="mode"><b>Start bigger work in <code>/plan</code>.</b> <span class="why">Claude researches, proposes, and waits for a yes.</span></li>
+<li><b>Decide how you will check it first.</b> <span class="why">For work across many files, write the spec to disk before the first edit.</span></li>
+<li><b>Try before saying it can’t be done.</b> <span class="why">Then quote what failed.</span></li>
+<li data-say="delete file files trash remove"><b>Delete by moving it to the trash folder.</b> <span class="why">Everything goes to <code>_TRASH/&lt;date&gt;/</code>, so it can come back. Deleting for good needs the owner’s yes.</span></li>
+<li data-say="needs approval approve send message messages people ask permission"><b>Decide what can be undone. Ask about the rest.</b> <span class="why">Shipping, pushing, spending, messaging people, deleting for good, and changing live data, sign-in, rules or hooks each need the owner’s yes, every time.</span></li>
+<li data-say="keeps getting wrong mistake again"><b>Corrected twice on the same thing? Start clean.</b> <span class="why"><code>/clear</code> and a better prompt beat a long session full of corrections. <a class="ref" href="https://code.claude.com/docs/en/best-practices" target="_blank" rel="noopener">Claude Code docs</a></span></li>
+<li><b>Loosen permissions as you go.</b> <span class="why"><code>plan</code> to start, <code>acceptEdits</code> to build, <code>auto</code> once it is steady.</span></li>
+</ul></div>
+</div>
     </section>
-
-    <section id="cost">
-      <h2>Context &amp; cost</h2>
-      <p class="src">Checked 2026-11-30 against <code>token-economics.md</code> (built from the official docs) and the global <code>CLAUDE.md</code> ("Token Budget Awareness").</p>
-      <ul class="rules">
-        <li><b>Context size is the cost.</b> <span class="why">Every turn re-sends the conversation; a subagent's file dumps stay in its own context.</span></li>
-        <li><b>The prompt cache lasts 1 hour on a subscription.</b> <span class="why">Normal breaks are free. It drops to 5 minutes only past plan limits, on usage credits.</span></li>
-        <li><b>Set model and effort at the start.</b> <span class="why">Both are part of the cache key: <code>/model</code>, <code>/effort</code> or <code>/fast</code> mid-session recomputes the whole conversation.</span></li>
-        <li><b>Also resets the cache:</b> <span class="why">an MCP server whose tools load into the prompt (deferred ones don't), a plugin that brings one, denying a whole tool by bare name, a Claude Code upgrade. Skills, commands, agents, hooks, output style and permission mode never do.</span></li>
-        <li><b>Editing <code>CLAUDE.md</code> mid-session does nothing</b> <span class="why">until <code>/clear</code>, <code>/compact</code> or a restart.</span></li>
-        <li><b>Abandon a path with <code>/rewind</code></b> <span class="why">(cheapest: that prefix is already cached; it only tracks Claude's own file edits, so it is not git). Switch tasks with <code>/clear</code> (free). One long task overflowing: <code>/compact focus on X</code> at a natural break.</span></li>
-        <li><b>Compaction has one setting:</b> <span class="why">the compaction window in the settings table above. Measure before lowering it.</span></li>
-        <li><b>Diagnose before guessing:</b> <span class="why"><code>/context</code> (what fills the window), <code>/usage</code> (cost; flags anything at 10% or more), <code>/status</code> (model, effort, context %).</span></li>
-        <li><b>Delegate for volume, not trivia.</b> <span class="why">A subagent gets no cache hit on its first call. Parallel multi-agent work costs about 15× the tokens of chat, so the default is one session plus subagents.</span></li>
-        <li><b>Keep <code>CLAUDE.md</code> short</b> <span class="why">(under ~200 lines, <code>top-teams-claude-code-2026-11.md#V13</code>). Context files raised inference cost by over 20% without reliably improving success (<code>#V16</code>). Procedures belong in skills, which load only when used.</span></li>
-        <li><b>Plan limits:</b> <span class="why">there is a 5-hour window and a weekly one, and weekly is the one we hit. On Max 20x the 20× applies to the 5-hour window; the weekly allowance is 10× Pro. <span class="unv">[unverified — from our notes of claude.com/pricing, 2026-11-24]</span></span></li>
-      </ul>
-    </section>
-
-    <section id="tools">
-      <h2>Tools</h2>
-      <p class="src">Tables rebuilt from the skill, agent, settings and MCP config files. The ladder was checked 2026-11-30 against the global <code>CLAUDE.md</code> ("Multiagent").</p>
-      <h3>Which to reach for</h3>
-      <div class="tbl"><table>
-        <thead><tr><th>Job</th><th>Use</th></tr></thead>
-        <tbody>
-          <tr><td>One known file, quick answer</td><td>Main thread</td></tr>
-          <tr><td>A repeatable workflow</td><td>A skill (table below)</td></tr>
-          <tr><td>"Where is X", multi-file search</td><td><code>investigator</code></td></tr>
-          <tr><td>One- or two-file edit, path known</td><td><code>general-purpose</code>, no worktree</td></tr>
-          <tr><td>Any diff before shipping</td><td><code>reviewer</code></td></tr>
-          <tr><td>Auth, endpoints, input handling</td><td><code>security-reviewer</code></td></tr>
-          <tr><td>Three or more files, new feature</td><td><code>general-purpose</code> in a worktree</td></tr>
-          <tr><td>Five or more truly independent tasks</td><td>A dynamic workflow (<code>/workflows</code>); expensive, confirm first</td></tr>
-        </tbody>
-      </table></div>
-      <h3>Our skills <span class="gen">live</span></h3>
+    <section class="step" id="build" aria-labelledby="h-build">
+      <div class="head"><h2 id="h-build">Build</h2><p class="lead">Work in one session. Bring in help for bulky or separate jobs. <small>Our own rules checked on 22 December 2026</small></p><p class="cmd"><code>/skills</code></p></div>
+      <div class="cols">
+<div class="tbl" id="who" data-say="agent agents subagent delegate helper use when" data-answer="Work in this session. Send an agent for bulky reading or a separate job." data-title="Who does the job"><table>
+<thead><tr><th>The job</th><th>Use</th></tr></thead>
+<tbody>
+<tr><td>A quick answer, the design, the edits</td><td>This session</td></tr>
+<tr><td>A job we repeat</td><td>A skill, from the list below</td></tr>
+<tr data-say="find a file"><td>“Where is X?” across many files</td><td><code>investigator</code></td></tr>
+<tr><td>A change to saved data or sync</td><td><code>reviewer</code></td></tr>
+<tr><td>Sign-in, or anything people type into</td><td><code>security-reviewer</code></td></tr>
+<tr><td>The same edit across many files</td><td><code>general-purpose</code> in a worktree</td></tr>
+<tr><td>Five or more separate tasks</td><td><code>/workflows</code>. It is costly, so ask first</td></tr>
+</tbody></table></div>
+<ul class="rules">
+<li data-say="write brief agent prompt"><b>Brief an agent fully.</b> <span class="why">Give the goal, the files, what is ruled out, and how to check the work.</span></li>
+<li><b>Never put two agents on one file.</b> <span class="why">The second to save erases the first.</span></li>
+<li data-say="worktree"><b>Commit before starting a worktree.</b> <span class="why">It starts from your last commit, so unsaved work stays behind.</span></li>
+<li><b>Work from the real thing.</b> <span class="why">The original, a reference picture, real data.</span></li>
+</ul>
+      </div>
+<div class="more">
+<details class="fold" id="skills" data-say="skill skills" data-answer="We have {skills} skills. Type / and the name."><summary><b>Our skills</b> <span></span></summary>
 <!-- gen:skills -->
 <div class="tbl"><table>
 <thead><tr><th>Skill</th><th>Does</th></tr></thead>
 <tbody>
-<tr><td><code>/champ-build</code></td><td>Build, finish, critique or workshop a Pokémon Champions doubles team for Champions Helper from mechanics and the app's own damage calc (Reg M-D).</td></tr>
-<tr><td><code>/champ-learn</code></td><td>Ingest a Pokémon Champions strategy guide (YouTube video, article, or pasted transcript) into the Champions Helper knowledge base as a validated, source-cited Team Dossier + prose entries.</td></tr>
-<tr><td><code>/deploy-check</code></td><td>Audits one project's deploy pipeline: ship script, deploy script, excludes and server paths.</td></tr>
-<tr><td><code>/game-start</code></td><td>Set up a new game, or a new major game system, the way the fastest AI-built games of 2026 were made.</td></tr>
-<tr><td><code>/new-game</code></td><td>Add a new game guide to Game Helper (internetvfa.com/games/&lt;game&gt;/) the full way.</td></tr>
-<tr><td><code>/new-project</code></td><td>Create a new estate project from TEMPLATE/ so it meets the project rules from its first commit.</td></tr>
-<tr><td><code>/persona-builder</code></td><td>Expert persona assembly for any prompt domain.</td></tr>
-<tr><td><code>/prompt-engineer</code></td><td>Writes prompts and tunes the owner's standing setup through a question-and-answer round on AskUserQuestion cards, each option backed by the Library's prompting brief.</td></tr>
-<tr><td><code>/reference-check</code></td><td>Compare our build against the thing it copies or competes with (a rival addon, the game's own UI, another guide, a native control) by running the same task in both, side by side, before the owner tests it.</td></tr>
-<tr><td><code>/research</code></td><td>The one research process, start to finish, for any subject: look up what is already known, plan the question, gather sourced claims, check every quote and retraction by script, peer review, adversarial review, spot-check, record, report.</td></tr>
-<tr><td><code>/security-check</code></td><td>Security audit of one hosted project: XSS, CSP headers, SRI, auth config, OWASP Top 10.</td></tr>
-<tr><td><code>/ship-review</code></td><td>Pre-ship code reviewer for the static HTML/CSS/JS deployment pipeline.</td></tr>
-<tr><td><code>/stop-work</code></td><td>Stop everything this session started and prove it.</td></tr>
-<tr><td><code>/ui-check</code></td><td>Run the interface check loop over UI work before calling it done.</td></tr>
+<tr><td><code>/champ-build</code></td><td>Builds, checks or improves a Pokémon Champions doubles team.</td></tr>
+<tr><td><code>/champ-learn</code></td><td>Turns a Pokémon Champions guide into sourced notes for its app.</td></tr>
+<tr><td><code>/deploy-check</code></td><td>Audits how one project goes live: its scripts, what they leave out, where they send it.</td></tr>
+<tr><td><code>/game-start</code></td><td>Sets up a new game or a major game system: research, references and a self-check first.</td></tr>
+<tr><td><code>/new-game</code></td><td>Adds a new game guide, from research and mockup to the finished page.</td></tr>
+<tr><td><code>/new-project</code></td><td>Starts a project from the template, with its checks and guards in place.</td></tr>
+<tr><td><code>/persona-builder</code></td><td>Picks the experts a job needs and how they should work together.</td></tr>
+<tr><td><code>/prompt-engineer</code></td><td>Writes a prompt, or tunes our standing setup, by asking questions first.</td></tr>
+<tr><td><code>/reference-check</code></td><td>Sets our version beside the original, runs the same jobs in both, lists the differences.</td></tr>
+<tr><td><code>/research</code></td><td>Runs the whole research process, from what we know to a checked report.</td></tr>
+<tr><td><code>/security-check</code></td><td>Audits one hosted project for the common web security faults.</td></tr>
+<tr><td><code>/ship-review</code></td><td>Reviews a change before it goes live and answers approve or flag.</td></tr>
+<tr><td><code>/stop-work</code></td><td>Stops everything the session started and proves it.</td></tr>
+<tr><td><code>/ui-check</code></td><td>Opens anything a person will look at and walks its empty, loading, error and overfull states.</td></tr>
 </tbody></table></div>
 <!-- /gen:skills -->
-      <h3>Our subagents <span class="gen">live</span></h3>
+</details>
+<details class="fold" id="agents"><summary><b>Our subagents</b> <span></span></summary>
 <!-- gen:agents -->
 <div class="tbl"><table>
 <thead><tr><th>Agent</th><th>Model</th><th>Effort</th><th>Does</th></tr></thead>
@@ -265,42 +402,25 @@
 <tr><td><code>security-reviewer</code></td><td><code>sonnet</code></td><td>high</td><td>Security-focused adversarial reviewer.</td></tr>
 </tbody></table></div>
 <!-- /gen:agents -->
-      <h3>Hooks <span class="gen">live</span></h3>
-      <p>"Blocks" means the call is refused if the hook itself crashes or times out; without it a broken guard lets everything through.</p>
-<!-- gen:hooks -->
+</details>
+<details class="fold" id="commands"><summary><b>Commands we use</b> <span></span></summary>
 <div class="tbl"><table>
-<thead><tr><th>When</th><th>Hook</th><th>Does</th><th>Scope</th><th>If it breaks</th></tr></thead>
+<thead><tr><th>Command</th><th>Does</th></tr></thead>
 <tbody>
-<tr><td>SessionStart</td><td><code>inline</code></td><td>Warns: No context file found in this project.</td><td>global</td><td></td></tr>
-<tr><td>SessionStart</td><td><code>session-context.sh</code></td><td>In a deployable project, injects its handoff file and the ship, handoff and cleanup routine.</td><td>global</td><td></td></tr>
-<tr><td>InstructionsLoaded</td><td><code>instructions-loaded.sh</code></td><td>Records which instruction files actually reached context.</td><td>global</td><td></td></tr>
-<tr><td>PreToolUse <small>Task|Agent</small></td><td><code>subagent-guard.sh</code></td><td>Denies an Agent/Task spawn with no subagent_type.</td><td>global</td><td>blocks</td></tr>
-<tr><td>PreToolUse <small>mcp__playwright__.*</small></td><td><code>no-shared-browser-for-agents.sh</code></td><td>Denies the shared Playwright browser to subagents.</td><td>global</td><td>blocks</td></tr>
-<tr><td>PreToolUse <small>Bash</small></td><td><code>piped-gate.py</code></td><td>A git commit, merge or push is never gated on a pipe's status.</td><td>global</td><td>blocks</td></tr>
-<tr><td>PreToolUse <small>Bash</small></td><td><code>zsh-split.py</code></td><td>The Bash tool runs zsh, which does not word-split an unquoted $VAR. `T="timeout 300"; $T cmd` runs a program named "timeout 300", and `A="-a -b"; cmd $A` passes one argument.</td><td>global</td><td></td></tr>
-<tr><td>PreToolUse <small>Bash</small></td><td><code>pgrep-self.py</code></td><td>`pgrep -f PAT` / `pkill -f PAT` search every command line, and the shell running this very command has PAT in its own, so a wait loop never ends and pkill hits its own shell.</td><td>global</td><td></td></tr>
-<tr><td>PreToolUse <small>Edit|Write|NotebookEdit</small></td><td><code>task-claim.py</code></td><td>One session per task.</td><td>global</td><td>blocks</td></tr>
-<tr><td>PreToolUse <small>Agent|Task|Write|Edit</small></td><td><code>brief_guard.py</code></td><td>Refuses a new research brief until the existing ones were checked.</td><td>global</td><td>blocks</td></tr>
-<tr><td>PreToolUse <small>*</small></td><td><code>spend.py</code></td><td>Keep unattended runs from eating the weekly limit.</td><td>global</td><td></td></tr>
-<tr><td>PreToolUse <small>Edit|Write|Bash|Read|Grep|Glob|WebSearch|WebFetch|Skill|Agent|Task|mcp__context7__.*</small></td><td><code>research_first.py</code></td><td>Research before building, in every session (registered in ~/.claude/settings.json).</td><td>global</td><td></td></tr>
-<tr><td>PreToolUse <small>Write|Bash</small></td><td><code>use-the-tool.py</code></td><td>A new script that calls a host an estate tool already wraps is denied, naming the tool to extend.</td><td>global</td><td></td></tr>
-<tr><td>PostToolUse <small>Write|Edit|Bash</small></td><td><code>progress-cap.sh</code></td><td>Fires the moment any docs/progress.md goes over its cap (50, or the "under N lines" its header declares).</td><td>global</td><td></td></tr>
-<tr><td>PostToolUse <small>mcp__claude-in-chrome__.*</small></td><td><code>chrome-wake.sh</code></td><td>When a Chrome tool finds no extension connected, wakes the extension and has Claude retry.</td><td>global</td><td></td></tr>
-<tr><td>PostToolUseFailure <small>mcp__claude-in-chrome__.*</small></td><td><code>chrome-wake.sh</code></td><td>When a Chrome tool finds no extension connected, wakes the extension and has Claude retry.</td><td>global</td><td></td></tr>
-<tr><td>UserPromptSubmit</td><td><code>stop-work.py</code></td><td>When the owner's message is a stop command, tell Claude to run the stop-work skill.</td><td>global</td><td></td></tr>
-<tr><td>UserPromptSubmit</td><td><code>research_first.py</code></td><td>Research before building, in every session (registered in ~/.claude/settings.json).</td><td>global</td><td></td></tr>
-<tr><td>Stop</td><td><code>handoff-reminder.sh</code></td><td>Remind the model to write the session handoff before finishing.</td><td>project</td><td></td></tr>
-<tr><td>SessionStart</td><td><code>skill-drift.sh</code></td><td>Warn only when a registered skill has drifted from its source.</td><td>project</td><td></td></tr>
-<tr><td>SessionStart <small>compact</small></td><td><code>compact-restore.sh</code></td><td>Re-inject the working state that compaction drops.</td><td>project</td><td></td></tr>
-<tr><td>SessionEnd</td><td><code>session-cleanup.sh</code></td><td>Run the cleanup that was previously a "MANDATORY" prose rule.</td><td>project</td><td></td></tr>
-<tr><td>PreToolUse <small>Bash</small></td><td><code>dangerous-bash.sh</code></td><td>Blocks destructive bash patterns before execution</td><td>project</td><td>blocks</td></tr>
-<tr><td>PreToolUse <small>Bash</small></td><td><code>no-manual-ship.sh</code></td><td>Deny pushing or committing by hand.</td><td>project</td><td>blocks</td></tr>
-<tr><td>PreToolUse <small>Bash</small></td><td><code>no-cd-into-app.sh</code></td><td>A root session may not `cd` into an app folder.</td><td>project</td><td>blocks</td></tr>
-<tr><td>PreToolUse <small>Edit|Write|NotebookEdit</small></td><td><code>app-scope.sh</code></td><td>An app-scoped session may not write outside its own app.</td><td>project</td><td>blocks</td></tr>
+<tr><td><code>/plan</code></td><td>Research and propose, then wait for approval.</td></tr>
+<tr><td><code>/subtask</code></td><td>Hand a side task to a subagent that reports back here.</td></tr>
+<tr><td><code>/tasks</code></td><td>List the work running in the background.</td></tr>
+<tr><td><code>/fork</code></td><td>Copy the conversation into a new background session.</td></tr>
+<tr><td><code>/run</code></td><td>Start the project’s app and see the change working.</td></tr>
+<tr><td><code>/code-review</code></td><td>Look for bugs in the current changes.</td></tr>
+<tr><td><code>/security-review</code></td><td>Look for security faults in the current branch.</td></tr>
+<tr><td><code>/simplify</code></td><td>Find code that can be cut or reused, and fix it.</td></tr>
+<tr data-say="repeat again every"><td><code>/loop</code></td><td>Repeat a prompt while the session stays open.</td></tr>
+<tr data-say="repeat every day daily week tomorrow task later"><td><code>/schedule</code></td><td>Run a cloud task on a timetable.</td></tr>
+<tr><td><code>/init</code></td><td>Write a first <code>CLAUDE.md</code>. Read it before trusting it.</td></tr>
 </tbody></table></div>
-<!-- /gen:hooks -->
-      <h3>MCP servers <span class="gen">live</span></h3>
-      <p>Pinned to a release at least two weeks old; <code>@latest</code> runs whatever was published that morning, unread.</p>
+</details>
+<details class="fold" id="mcp" data-say="mcp server"><summary><b>Connected tools</b> <span></span></summary>
 <!-- gen:mcp -->
 <div class="tbl"><table>
 <thead><tr><th>Server</th><th>Scope</th><th>Version</th></tr></thead>
@@ -310,73 +430,367 @@
 <tr><td><code>playwright</code></td><td>project</td><td><code>0.0.83</code></td></tr>
 </tbody></table></div>
 <!-- /gen:mcp -->
-      <h3>Built-in commands we use</h3>
-      <div class="tbl"><table>
-        <thead><tr><th>Command</th><th>Does</th></tr></thead>
-        <tbody>
-          <tr><td><code>/plan</code></td><td>Plan mode: research, propose, wait for approval. Start non-trivial work here.</td></tr>
-          <tr><td><code>/subtask</code> · <code>/tasks</code></td><td>Hand a side task to a subagent that reports back here · list background tasks.</td></tr>
-          <tr><td><code>/fork</code></td><td>Copy the conversation into a new background session.</td></tr>
-          <tr><td><code>/run</code></td><td>Launch the project's app to see a change working.</td></tr>
-          <tr><td><code>/code-review</code> · <code>/security-review</code> · <code>/simplify</code></td><td>Review the current diff for bugs · for security · for needless complexity.</td></tr>
-          <tr><td><code>/loop</code> · <code>/schedule</code></td><td>Repeat a prompt on an interval · scheduled cloud agents.</td></tr>
-          <tr><td><code>/init</code></td><td>Generates a starter <code>CLAUDE.md</code>; it does not verify one.</td></tr>
-        </tbody>
-      </table></div>
-      <p>Permission modes, in order: <code>plan</code> to start non-trivial work, <code>acceptEdits</code> to build, <code>auto</code> once steady. If auto mode's safety classifier is down, Bash calls fail: switch to <code>acceptEdits</code> after one retry.</p>
+<p class="note">Each one that runs here is pinned to a release at least two weeks old.</p>
+</details>
+</div>
     </section>
+    <section class="step" id="check" aria-labelledby="h-check">
+      <div class="head"><h2 id="h-check">Check</h2><p class="lead">Run it and look at it. Reading it again proves nothing. <small>Our own rules checked on 22 December 2026</small></p><p class="cmd"><code>/ui-check</code></p></div>
+      <div class="cols">
+<ul class="rules">
+<li><b>Say what you expect, then run it.</b> <span class="why">A surprise is the useful result. Committing to an answer first makes people lean less on wrong AI advice. <a class="ref" href="https://arxiv.org/abs/2102.09692" target="_blank" rel="noopener">Buçinca 2021</a></span></li>
+<li><b>Run something. Don’t re-read.</b> <span class="why">Models struggle to correct their own reasoning without outside feedback. <a class="ref" href="https://arxiv.org/abs/2310.01798" target="_blank" rel="noopener">Huang 2023</a></span></li>
+<li><b>Show the command and its output.</b> <span class="why">Developers who were slower with AI believed they were faster. <a class="ref" href="https://arxiv.org/abs/2507.09089" target="_blank" rel="noopener">METR 2025</a></span></li>
+<li><b>Mark a guess <code>[unverified]</code>.</b> <span class="why">Models are trained and graded in ways that reward guessing. <a class="ref" href="https://arxiv.org/abs/2509.04664" target="_blank" rel="noopener">Kalai 2025</a></span></li>
+<li><b>Make a new guard fail once.</b> <span class="why">Create the fault it should catch and watch it catch it.</span></li>
+<li><b>Remove a guard that cries wolf.</b> <span class="why">False alarms teach people to switch safeguards off. <a class="ref" href="https://doi.org/10.1518/001872097778543886" target="_blank" rel="noopener">Parasuraman 1997</a></span></li>
+<li><b>Same guess twice? Build a check.</b> <span class="why">A repeated guess means a tool is missing.</span></li>
+<li data-say="check a page screen picture design"><b>Look at anything a person will look at.</b> <span class="why"><code>/ui-check</code> walks the empty, loading, error and overfull states. <code>/reference-check</code> sets it beside the original.</span></li>
+</ul>
+<figure class="fig" id="hooks" data-say="hook hooks guard guards refused command commands blocked denied" data-answer="Scripts that run by themselves at set moments. We have {guards}."><figcaption>Guards that run by themselves</figcaption>
+<p class="note">A line in <code>CLAUDE.md</code> is advice. A guard runs every time. <a class="ref" href="https://code.claude.com/docs/en/best-practices" target="_blank" rel="noopener">Claude Code docs</a></p>
+<!-- gen:hooks -->
+<details class="moment" name="moment"><summary><b>A session opens</b> <span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span> <span class="n">5</span></summary>
+<ul>
+<li><b hidden>A session opens: </b>Warns: No context file found in this project. <small>inline</small></li>
+<li><b hidden>A session opens: </b>Hands Claude the project's handover file and the shipping routine. <small>session-context.sh</small></li>
+<li><b hidden>A session opens: </b>Warns when a skill no longer matches its source. <small>skill-drift.sh</small></li>
+<li><b hidden>A session opens: </b>Puts back the working state that compaction drops. <small>compact-restore.sh · after compaction</small></li>
+<li><b hidden>A session opens: </b>Records which instruction files Claude received. <small>instructions-loaded.sh</small></li>
+</ul></details>
+<details class="moment" name="moment"><summary><b>You send a message</b> <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span> <span class="n">3</span></summary>
+<ul>
+<li><b hidden>You send a message: </b>When the owner says stop, has Claude stop everything and prove it. <small>stop-work.py</small></li>
+<li><b hidden>You send a message: </b>Asks for a look-up before building starts. <small>research_first.py</small></li>
+<li><b hidden>You send a message: </b>After a longer message, asks Claude to list how it read it. <small>how-i-read-it.py</small></li>
+</ul></details>
+<details class="moment" name="moment"><summary><b>Before a tool runs</b> <span class="dots" aria-hidden="true"><i class="hard"></i><i class="hard"></i><i class="hard"></i><i class="hard"></i><i class="hard"></i><i class="hard"></i><i class="hard"></i><i class="hard"></i><i class="hard"></i><i class="hard"></i><i></i><i></i><i></i><i></i><i></i></span> <span class="n">15</span></summary>
+<ul>
+<li class="hard"><b hidden>Before a tool runs: </b>Refuses a subagent started without a type. <small>subagent-guard.sh · subagents</small></li>
+<li class="hard"><b hidden>Before a tool runs: </b>Keeps subagents out of the shared browser. <small>no-shared-browser-for-agents.sh · the shared browser</small></li>
+<li class="hard"><b hidden>Before a tool runs: </b>Refuses a commit, merge or push that trusts a piped command's result. <small>piped-gate.py · shell commands</small></li>
+<li class="hard"><b hidden>Before a tool runs: </b>Stops a test database from opening its setup page on the owner's screen. <small>pocketbase-serve.py · shell commands</small></li>
+<li class="hard"><b hidden>Before a tool runs: </b>Keeps two sessions off the same task. <small>task-claim.py · edits, new files</small></li>
+<li class="hard"><b hidden>Before a tool runs: </b>Refuses a new research brief until the existing ones were checked. <small>brief_guard.py · subagents, new files, edits</small></li>
+<li class="hard"><b hidden>Before a tool runs: </b>Refuses destructive shell commands. <small>dangerous-bash.sh · shell commands</small></li>
+<li class="hard"><b hidden>Before a tool runs: </b>Refuses a commit or push made by hand. <small>no-manual-ship.sh · shell commands</small></li>
+<li class="hard"><b hidden>Before a tool runs: </b>Refuses to move the whole session into one app's folder. <small>no-cd-into-app.sh · shell commands</small></li>
+<li class="hard"><b hidden>Before a tool runs: </b>Keeps a session for one app from writing outside it. <small>app-scope.sh · edits, new files</small></li>
+<li><b hidden>Before a tool runs: </b>Catches a shell variable that would be passed as one word. <small>zsh-split.py · shell commands</small></li>
+<li><b hidden>Before a tool runs: </b>Catches a process search that would match itself. <small>pgrep-self.py · shell commands</small></li>
+<li><b hidden>Before a tool runs: </b>Keeps unattended runs from eating the weekly limit. <small>spend.py · every tool</small></li>
+<li><b hidden>Before a tool runs: </b>Asks for a look-up before building starts. <small>research_first.py · every tool</small></li>
+<li><b hidden>Before a tool runs: </b>Refuses a new script where one of our tools already does the job. <small>use-the-tool.py · new files, shell commands</small></li>
+</ul></details>
+<details class="moment" name="moment"><summary><b>After a tool runs</b> <span class="dots" aria-hidden="true"><i></i><i></i></span> <span class="n">2</span></summary>
+<ul>
+<li><b hidden>After a tool runs: </b>Speaks up when a handover file grows past its limit. <small>progress-cap.sh · new files, edits, shell commands</small></li>
+<li><b hidden>After a tool runs: </b>Wakes the Chrome extension when it is not connected, and has Claude try again. <small>chrome-wake.sh · Chrome</small></li>
+</ul></details>
+<details class="moment" name="moment"><summary><b>Claude stops</b> <span class="dots" aria-hidden="true"><i></i></span> <span class="n">1</span></summary>
+<ul>
+<li><b hidden>Claude stops: </b>Reminds Claude to write the handover before finishing. <small>handoff-reminder.sh</small></li>
+</ul></details>
+<details class="moment" name="moment"><summary><b>The session closes</b> <span class="dots" aria-hidden="true"><i></i></span> <span class="n">1</span></summary>
+<ul>
+<li><b hidden>The session closes: </b>Clears up when the session ends. <small>session-cleanup.sh</small></li>
+</ul></details>
+<!-- /gen:hooks -->
+<p class="note key"><span><i class="hard"></i> stops the work even if the guard itself breaks</span> <span><i></i> lets the work through if it breaks</span></p></figure>
+      </div>
 
-    <section id="research">
-      <h2>Research</h2>
-      <p class="src">Checked 2026-11-30 against <code>research-practice.md</code> and <code>Library/README.md</code>.</p>
-      <ul class="rules">
-        <li><b>Look first:</b> <code>python3 Library/find.py "&lt;question&gt;"</code>. <span class="why">Read the card (~40 lines); open the brief only if the card doesn't answer; search the web only for what is newer. Briefs carried 84% of key facts against 45% for live web research, and a card 82% at a third of the cost (<code>brief-value-test/RESULTS.md</code>, Final table).</span></li>
-        <li><b>Never start a brief before checking what exists.</b> <span class="why">Extend one when it fits. A hook refuses a new brief without the check.</span></li>
-        <li><b><code>/research</code> runs the whole process:</b> <span class="why">look up, gather, script the quote check, peer and adversarial review, spot-check, record.</span></li>
-        <li><b>The commonest failure:</b> <span class="why">the source is real and on-topic and does not contain the claim. HTTP 200 proves nothing; fetch the text and find the quote. Retracted and corrected papers pass every other check.</span></li>
-        <li><b>Three verdicts:</b> <span class="why">PASS, FAIL, UNCHECKED. UNCHECKED is not a pass.</span></li>
-        <li><b>Cite by filename plus claim id</b> <span class="why">(<code>haiku-5-5.md#2</code>), the way this page does.</span></li>
-      </ul>
     </section>
+    <section class="step" id="ship" aria-labelledby="h-ship">
+      <div class="head"><h2 id="h-ship">Ship</h2><p class="lead">One script checks the work, then takes it live. <small>Checked against the script on 22 December 2026</small></p><p class="cmd"><code>./publish.sh --review-only &lt;project&gt; "message"</code></p></div>
+      <div class="cols">
+<ul class="rules">
+<li data-say="commit push by hand"><b>Ship only through the script.</b> <span class="why">A guard refuses a commit or push made by hand. The script is <code>./publish.sh &lt;project&gt; "message"</code></span></li>
+<li data-say="bad who approves shipping"><b>Review first, then ask.</b> <span class="why"><code>--review-only</code> runs the checks and stops (a game guide’s own check runs later, at the commit). Fix what it finds, then get the owner’s yes.</span></li>
+<li data-say="check fails failed flagged fault"><b>A flag is information.</b> <span class="why">The review has caught real faults. It still has to be read and judged.</span></li>
+<li><b>Bring a worktree back squashed.</b> <span class="why"><code>git merge --squash worktree-&lt;name&gt;</code>, then ship. A plain merge skips the review.</span></li>
+<li><b>Never assume a merge happened.</b> <span class="why">Look at the difference first, above all for files that vanished.</span></li>
+</ul>
+<figure class="fig" id="script" data-say="before shipping run ready to ship go live deploy publish review" data-answer="Run the review, fix what it finds, then get the owner’s yes." data-cmd="./publish.sh --review-only &lt;project&gt; &quot;message&quot;"><figcaption>What the script does</figcaption>
+<ol class="run"><li><b>Tests the guards</b></li><li><b>Scans for secrets</b></li><li><b>Runs the project’s own check</b></li><li data-say="second opinion"><b>Has a second Claude review the change</b></li><li class="go"><b>Commits and pushes</b></li><li class="go"><b>Puts it live</b></li></ol>
+<p class="note">A fault in the first three stops everything. If the review flags something, nothing goes live until someone says yes.</p></figure>
+      </div>
 
-    <section id="shipping">
-      <h2>Shipping &amp; safety</h2>
-      <p class="src">Checked 2026-11-30 against the project and global <code>CLAUDE.md</code>.</p>
-      <ul class="rules">
-        <li><b>One way to ship:</b> <code>./publish.sh &lt;project&gt; "message"</code>. <span class="why">It stages, runs the project's own check, runs an AI pre-ship review, then commits, pushes and deploys. A hook refuses a hand-made commit or push. A review FLAG is information: it has caught real defects.</span></li>
-        <li><b>Worktrees branch from local HEAD.</b> <span class="why">Unpushed commits come along; uncommitted edits do not, so commit what the agent needs first. Merge back with <code>git merge --squash worktree-&lt;name&gt;</code> and check <code>git diff main..worktree-&lt;name&gt; --stat</code> for unexpected deletions.</span></li>
-        <li><b>Every worktree agent ends with a Shipping Status block:</b> <span class="why">committed, pushed, deployed, ship script used. Never assume a merge happened.</span></li>
-        <li><b>Handoff:</b> <span class="why">overwrite <code>docs/progress.md</code>, under 50 lines, measured with <code>wc -l</code>. A hook reports the overage.</span></li>
-        <li><b>Mistakes ledger:</b> <span class="why">log in <code>MISTAKES.md</code> the turn a mistake is diagnosed (Broke / Why / Fix / Count). If a diff could reveal it, add a <code>REVIEW.md</code> line for the pre-ship review. On the third repeat it becomes a hard rule plus a hook.</span></li>
-        <li><b>New projects:</b> <code>/new-project</code> <span class="why">scaffolds from the template and finishes on a passing <code>check.sh</code>.</span></li>
-        <li><b>Interfaces:</b> <code>/ui-check</code> <span class="why">walks the states nobody draws (empty, loading, error, too much, disabled), and</span> <code>/reference-check</code> <span class="why">compares with the thing we copy before the owner tests it.</span></li>
-      </ul>
     </section>
-
-    <section id="templates">
-      <h2>Templates</h2>
-      <p class="src">Kept because the estate still uses them; checked 2026-11-30.</p>
-      <div class="tbl"><table>
-        <thead><tr><th>File</th><th>For</th></tr></thead>
-        <tbody>
-          <tr><td><a href="files/MULTIAGENT.md"><code>MULTIAGENT.md</code></a></td><td>The full multi-agent decision guide the global <code>CLAUDE.md</code> points to.</td></tr>
-          <tr><td><a href="files/CLAUDE.agent-definition.md"><code>CLAUDE.agent-definition.md</code></a></td><td>A subagent definition with model and effort in its frontmatter.</td></tr>
-          <tr><td><a href="files/CONTEXT.template.md"><code>CONTEXT.template.md</code></a></td><td>A project's <code>_SYSTEM/CONTEXT.md</code>.</td></tr>
-          <tr><td><a href="files/progress.md"><code>progress.md</code></a></td><td>The handoff file, under 50 lines.</td></tr>
-        </tbody>
-      </table></div>
-      <p>A machine-readable copy of this page is at <a href="llms.txt"><code>llms.txt</code></a>.</p>
+    <section class="step" id="log" aria-labelledby="h-log">
+      <div class="head"><h2 id="h-log">Write it down</h2><p class="lead">Record what went wrong and what is still open. <small>Our own rules checked on 22 December 2026</small></p><p class="cmd"><code>docs/progress.md</code></p></div>
+      <div class="cols">
+<ul class="rules">
+<li><b>Log a mistake the turn you find it.</b> <span class="why">What broke, why, the fix, and how many times: in the project’s <code>MISTAKES.md</code>.</span></li>
+<li><b>Tell the reviewer too.</b> <span class="why">If a change could show the fault, add a line to <code>REVIEW.md</code> so the next review looks for it.</span></li>
+<li data-say="find past old mistakes bug"><b>Search the ledger before debugging.</b> <span class="why">If it feels familiar, it is probably in there.</span></li>
+<li data-say="handover handovers session file resume later continue"><b>Hand over in <code>docs/progress.md</code>.</b> <span class="why">Overwrite it each time. Only what is still open, 6,000 characters at most.</span></li>
+<li><b>Start new projects from the template.</b> <span class="why"><code>/new-project</code> ends on a passing check.</span></li>
+</ul>
+<figure class="fig" id="mistakes" data-say="mistake mistakes went wrong broke log write down" data-answer="Log it the same turn. The third time, we build a guard."><figcaption>A mistake becomes a guard</figcaption>
+<ol class="path"><li><b>First time</b> <span>It goes in the ledger.</span></li><li><b>Second time</b> <span>The count goes up.</span></li><li><b>Third time</b> <span>We build a guard, so it can’t happen again.</span></li></ol>
+<p class="note">Past mistakes come up by themselves in the next look-up.</p></figure>
+      </div>
+<div class="more">
+<h3 id="templates">Files to copy</h3>
+<ul class="files"><li><a href="files/MULTIAGENT.md"><b>MULTIAGENT.md</b> <span>When to use one agent, several, or none</span></a></li>
+<li><a href="files/CLAUDE.agent-definition.md"><b>CLAUDE.agent-definition.md</b> <span>A subagent with its model and effort set</span></a></li>
+<li><a href="files/CONTEXT.template.md"><b>CONTEXT.template.md</b> <span>What a project is, for a session that has never seen it</span></a></li>
+<li><a href="files/progress.md"><b>progress.md</b> <span>The handover file</span></a></li>
+<li><a href="llms.txt"><b>llms.txt</b> <span>This whole page as plain text, for a model to read</span></a></li></ul>
+<details class="fold" id="rules"><summary><b>Rules every project loads</b> <span>Read at the start of each session</span></summary>
+<!-- gen:rules -->
+<div class="tbl"><table>
+<thead><tr><th>Rule file</th><th>Covers</th></tr></thead>
+<tbody>
+<tr><td><code>owner-study.md</code></td><td>The owner guide</td></tr>
+<tr><td><code>plain-english.md</code></td><td>Plain English</td></tr>
+<tr><td><code>research-practice.md</code></td><td>Research practice</td></tr>
+<tr><td><code>working-method.md</code></td><td>Working method</td></tr>
+</tbody></table></div>
+<!-- /gen:rules -->
+</details>
+</div>
+    </section>
+    <section class="step" id="cost" aria-labelledby="h-cost">
+      <div class="head"><h2 id="h-cost">What it costs</h2><p class="lead">The length of the conversation is the bill. <small>Costs measured by 21 December 2026. Claude’s own pages last read on 30 November</small></p><p class="cmd"><code>/usage</code></p></div>
+      <div class="cols">
+<ul class="rules">
+<li data-say="cheaper save money spend less waste wasting avoid tokens"><b>Keep the conversation short.</b> <span class="why">Every turn sends all of it again. A subagent’s file reading stays out of yours.</span></li>
+<li data-say="cache expire pause"><b>Take breaks freely.</b> <span class="why">What Claude has read stays cached for an hour on a subscription, and five minutes once you are on usage credits. <a class="ref" href="https://code.claude.com/docs/en/prompt-caching" target="_blank" rel="noopener">Caching docs</a></span></li>
+<li><b>Pick the model at the start.</b> <span class="why">Changing it throws the cache away and reads the whole conversation again. Effort can change freely on Opus 5.6 with a subscription; on models before Opus 5.5 it starts over too. <a class="ref" href="https://code.claude.com/docs/en/prompt-caching" target="_blank" rel="noopener">Caching docs</a></span></li>
+<li data-say="big size long"><b>Keep <code>CLAUDE.md</code> under 200 lines.</b> <span class="why">Context files raised cost by over 20% in one study and did not reliably improve results. <a class="ref" href="https://code.claude.com/docs/en/memory" target="_blank" rel="noopener">Claude Code docs</a> <a class="ref" href="https://arxiv.org/abs/2602.11988" target="_blank" rel="noopener">Gloaguen 2026</a></span></li>
+<li><b>Edits to <code>CLAUDE.md</code> wait.</b> <span class="why">They apply after <code>/clear</code>, <code>/compact</code> or a restart.</span></li>
+<li><b>Send agents for volume.</b> <span class="why">Several agents at once use about 15 times the tokens of a chat. <a class="ref" href="https://www.anthropic.com/engineering/multi-agent-research-system" target="_blank" rel="noopener">Anthropic</a></span></li>
+<li data-say="see what is using filling context tokens"><b>Measure before guessing.</b> <span class="why"><code>/context</code> shows what fills the window, <code>/usage</code> what it cost, <code>/status</code> the model and effort.</span></li>
+<li><b>The weekly limit is the one we reach.</b> <span class="why">On Max 20x, the 20 times is the five-hour window; weekly is 10 times Pro. <span class="unv">Not checked since 24 November.</span></span></li>
+</ul>
+<figure class="fig" id="typical" data-say="week how much price typical job cost money dollars" data-answer="Checking one tool for bugs costs about $1. A full research report costs $19." data-cmd="/usage"><figcaption>What a job has cost us</figcaption>
+<ul class="bars"><li data-short="fifteen small chores"><span class="l">Fifteen small chores in one message</span> <span class="track"><i style="--v:2.0"></i></span> <b>38¢</b> <small>Under a minute</small></li>
+<li data-say="review code reviewing bug check checking"><span class="l">Checking one file for bugs</span> <span class="track"><i style="--v:3.7"></i></span> <b>72¢</b> <small>2 minutes</small></li>
+<li data-short="checking one tool"><span class="l">Checking one whole tool for bugs</span> <span class="track"><i style="--v:5.7"></i></span> <b>$1.10</b> <small>2 minutes, at medium effort</small></li>
+<li data-short="a small game"><span class="l">A scene, a menu or a small game from a prompt</span> <span class="track"><i style="--v:27.1"></i></span> <b>$5.25</b> <small>18 to 53 minutes</small></li>
+<li data-short="a research report"><span class="l">A full research report, with agents</span> <span class="track"><i style="--v:100.0"></i></span> <b>$19</b> <small>About half an hour</small></li></ul>
+<p class="note">The middle figure of our own runs, at list price: Opus 5.6 at high effort, and 93 research reports since 25 November. The subscription does not bill these. By our estimate one report takes about half a percent of the week.</p></figure>
+      </div>
+<div class="more duo">
+<figure class="fig" id="rereads" data-say="cache cached slow again" data-answer="Changing the model makes Claude read everything again."><figcaption>What makes Claude read it all again</figcaption>
+<div class="pair"><div class="yes"><h4>Starts over</h4><ul><li>Changing model</li><li>Turning on fast mode</li><li>Adding a tool that loads up front</li><li>Updating Claude Code</li></ul></div>
+<div class="no"><h4>Costs nothing extra</h4><ul><li>Editing files</li><li>Changing effort, on our setup</li><li>Running skills and commands</li><li>Starting a subagent</li><li>Changing permission mode</li><li>Changing output style</li><li>Going back with <code>/rewind</code></li></ul></div></div></figure>
+<div class="card plain" id="waysout" data-say="start over clear new chat reset undo a change undo a mistake go back wrong way turn long session rewind conversation context full slow expensive" data-answer="Rewind a wrong turn. Clear for a new task."><h3>Three ways out of a long session</h3>
+<ul class="ways"><li><code>/rewind</code> <b>A wrong turn</b> <span>Cheapest. It undoes Claude’s own file edits, nothing else.</span></li>
+<li data-say="summarised summarized summary"><code>/compact</code> <b>Same task, running long</b> <span>Do it at a natural break and say what to keep.</span></li>
+<li><code>/clear</code> <b>A new task</b> <span>Free.</span></li></ul></div>
+</div>
     </section>
   </main>
 
+  <footer>Skills, guards and settings are read from our live setup.</footer>
   <script>
-    document.querySelectorAll('table').forEach(function (t) {
-      var heads = [].map.call(t.querySelectorAll('th'), function (th) { return th.textContent; });
-      t.querySelectorAll('tbody tr').forEach(function (tr) {
-        [].forEach.call(tr.children, function (td, i) { if (heads[i]) td.setAttribute('data-label', heads[i]); });
+    (function () {
+      var root = document.documentElement, main = document.querySelector('main'), steps = [].slice.call(document.querySelectorAll('.step')), q = document.getElementById('q'), here = 'lookup';
+      // the page's older section names still land in the right place
+      var OLD = { method: 'check', tools: 'build', research: 'lookup', shipping: 'ship' };
+      function $all(s, el) { return [].slice.call((el || document).querySelectorAll(s)); }
+      function add(tag, cls, text, to) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; if (to) to.appendChild(e); return e; }
+
+      $all('table').forEach(function (t) {
+        var heads = $all('th', t).map(function (th) { return th.textContent; });
+        $all('tbody tr', t).forEach(function (tr) { [].forEach.call(tr.children, function (td, i) { td.setAttribute('data-label', heads[i]); }); });
       });
-    });
+      // the effort we run at is read from the live settings row, so the picture cannot disagree with it
+      $all('#settings tbody tr').forEach(function (tr) {
+        if (tr.cells[0].textContent !== 'Effort') return;
+        var li = document.querySelector('.stairs [data-level="' + tr.cells[1].textContent.trim() + '"]'); if (li) li.classList.add('ours');
+      });
+      // our own settings, shown wherever the answer is asked for
+      $all('#settings tbody tr').forEach(function (tr) {
+        var name = tr.cells[0].textContent, v = tr.cells[1].textContent.trim();
+        if (name === 'Model' && v.charAt(0) !== '(') { document.getElementById('nowmodel').textContent = '/model ' + v; $all('#models tbody tr').some(function (r) { if (r.cells[1].textContent.trim() === '/model ' + v) { r.className = 'ours'; return true; } }); }
+        if (name === 'Effort' && v.charAt(0) !== '(') document.getElementById('noweffort').textContent = 'at ' + v + ' effort';
+      });
+      // the first screen names the two other picks, read from the same table
+      $all('#models tbody tr').slice(1, 3).forEach(function (tr, i) { document.getElementById('others').append((i ? ' · ' : '') + tr.cells[0].textContent.replace(/^(A|One very) /, '').replace(/^./, function (c) { return i ? c : c.toUpperCase(); }) + ': ' + squash(tr.cells[1].textContent).replace('/model ', '')); });
+      // a closed list still says how many it holds, and which
+      $all('.fold').forEach(function (d) {
+        var rows = $all('tbody tr', d), sum = d.querySelector('summary'), old = sum.querySelector('span'); if (d.id === 'rules') return;
+        old.className = 'names'; old.textContent = ''; rows.forEach(function (r) { add('i', '', r.cells[d.id === 'settings' ? 1 : 0].textContent, old); });
+        sum.insertBefore(add('span', 'n', String(rows.length)), old);
+      });
+      var said = add('p', 'said', '', document.body); said.setAttribute('role', 'status');
+      function copy(text, box, done) {
+        navigator.clipboard.writeText(text).then(function () { said.textContent = 'Copied ' + text; done(true); }, function () { getSelection().selectAllChildren(box); said.textContent = 'Press ⌘C to copy'; done(false); });
+      }
+      $all('.cmd').forEach(function (p) {
+        var b = add('button', '', 'Copy', p), c = p.querySelector('code'); b.type = 'button';
+      });
+      $all('main code, .quick code').forEach(function (c) {
+        var t = c.getAttribute('data-copy') || c.textContent; if (c.closest('.cmd, summary, a, button') || !/^(\/[a-z]|\.\/|python3 |git )/.test(t)) return;
+        var b = add('button', 'cp'); b.type = 'button'; b.title = 'Copy'; b.setAttribute('aria-label', 'Copy ' + t); c.parentNode.insertBefore(b, c); b.appendChild(c);
+        c.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="c" d="M9 9h11v12H9zM15 5V3H4v12h1"/><path class="t" d="M4 13l5 5L20 6"/></svg>');
+        b.dataset.copy = t;
+      });
+      document.addEventListener('click', function (e) {
+        var b = e.target.closest('.cp, .cmd button'), c = b && (b.dataset.copy ? b.firstChild : b.parentNode.querySelector('code')); if (!b) return;
+        copy(b.dataset.copy || c.textContent, c, function (ok) {
+          if (b.dataset.copy) { if (ok) { b.classList.add('did'); setTimeout(function () { b.classList.remove('did'); }, 1600); } }
+          else { b.textContent = ok ? 'Copied' : 'Press ⌘C'; setTimeout(function () { b.textContent = 'Copy'; }, 1600); }
+        });
+      });
+      // the price scale on the first screen is read from the chart it leads to
+      $all('#typical li[data-short]').forEach(function (li) { var d = add('div', '', '', document.getElementById('scale')); add('b', '', li.querySelector('b').textContent, d); add('span', '', li.dataset.short, d); });
+      steps.forEach(function (s, i) {
+        if (i > 5) return; var n = steps[(i + 1) % 6], a = add('a', 'next', '', s.querySelector('.more') ? s : s.querySelector('.cols')); a.href = '#' + n.id; a.dataset.top = 1; a.textContent = 'Next: ' + n.querySelector('h2').textContent + ' →';
+      });
+
+      var under = document.querySelector('header.top').offsetHeight + 44; // the bar, and the short menu that slides out below it
+      function show(id, how) {
+        id = OLD[id] || id; var el = document.getElementById(id), step = el && el.closest('.step'); if (!step) { step = steps[0]; el = null; }
+        root.classList.toggle('slim', !!id); here = step.id; steps.forEach(function (s) { s.classList.toggle('on', s === step); });
+        $all('.film a, .mini a').forEach(function (a) { if (a.hash === '#' + here) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); });
+        var m = document.querySelector('.mini [aria-current]'); if (m) m.parentNode.scrollLeft = m.offsetLeft - 60;
+        document.querySelector('.stage').style.setProperty('--at', steps.indexOf(step));
+        if (el && el !== step) { if (el.tagName === 'DETAILS') el.open = true; var y = el.getBoundingClientRect().top + scrollY; if (el.tagName !== 'DETAILS' && y < innerHeight * .6) window.scrollTo(0, 0); else el.scrollIntoView(); }
+        else if (how === 'top') window.scrollTo(0, 0);
+      }
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest('a[href^="#"]'); if (!a || e.metaKey || e.ctrlKey) return; e.preventDefault();
+        if (q.value) { history.replaceState({ ask: 1, q: q.value }, ''); q.value = ''; search(); }
+        history.pushState(null, '', a.hash || location.pathname); show(a.hash.slice(1), 'top');
+        if (a._row) { var d = a._row.closest('details'); if (d) d.open = true; a._row.scrollIntoView({ block: a._row.offsetHeight > innerHeight * .6 ? 'start' : 'center' }); a._row.classList.add('hit'); setTimeout(function () { a._row.classList.remove('hit'); }, 1700); }
+      });
+      // Back leaves a search, and Back from something a search found returns to that search
+      var leaving;
+      function asked() { return (history.state || {}).ask; }
+      function typed() { search(); var some = q.value.trim(); if (some && !asked()) history.pushState({ ask: 1 }, ''); else if (!some && asked()) { leaving = true; history.back(); } }
+      addEventListener('popstate', function () {
+        if (leaving) { leaving = false; if (q.value.trim()) history.pushState({ ask: 1 }, ''); return; }
+        q.value = (history.state || {}).q || ''; search(); show(location.hash.slice(1));
+      });
+      document.querySelector('.film').addEventListener('keydown', function (e) {
+        var d = { ArrowRight: 1, ArrowLeft: -1 }[e.key], l = $all('.film a').filter(function (a) { return a.offsetParent; }), i = l.indexOf(document.activeElement); if (!d || i < 0) return;
+        e.preventDefault(); var n = l[(i + d + l.length) % l.length]; n.focus(); n.click();
+      });
+      new IntersectionObserver(function (x) { root.classList.toggle('past', !x[0].isIntersecting); }, { rootMargin: '-' + (under + 14) + 'px 0px 0px' }).observe(document.querySelector('.stage'));
+
+      // search: every heading, rule, row and figure line, whichever step or fold it sits in. Any of the words will do; the closest answer comes first.
+      var SAY = { __proto__: null, price: 'cost', pricing: 'cost', money: 'cost', dollar: 'cost', cheap: 'cost', expensive: 'cost', spend: 'cost', bill: 'cost', budget: 'cost', hook: 'guard', stop: 'guard', block: 'guard', prevent: 'guard', deploy: 'ship', publish: 'ship', release: 'ship', live: 'ship', push: 'ship',
+        helper: 'agent', error: 'mistake', fault: 'mistake', bug: 'mistake', memory: 'compact', forget: 'compact', reset: 'clear', restart: 'clear', undo: 'rewind', revert: 'rewind', internet: 'web', google: 'web', online: 'web', test: 'check', verify: 'check',
+        think: 'effort', smart: 'effort', quota: 'limit', allowance: 'limit', login: 'sign-in', secure: 'security', safe: 'security', handoff: 'hand over', handover: 'hand over' };
+      var SMALL = ' a an the i we you it is are was be do does did to of in on at for from with and or my our me what which who when where why how much many should can could would will need before after about have has get use using there this that into turn make want please tell show give still just better than go goes must happen happens take takes put one another something anything some also best through more claude good enough myself worth used too if last hit made make really ever ';
+      var found = add('section', '', '', main), index; found.id = 'found';
+      function squash(t) { return t.replace(/\s+/g, ' ').trim(); }
+      function build() {
+        index = [];
+        steps.forEach(function (s) { $all('h2, [data-title], figcaption, h3, h4, summary > b, .rules li, tbody tr, .fig li, .ways li, .files li, .cmd, .note', s).forEach(function (el) {
+          var head = /^(H\d|FIGCAPTION|B)$/.test(el.tagName) || el.hasAttribute('data-title'), b = el.querySelector('b') || el.children[0] || el, box = el, title, rest, up = el.closest('.moment') || el.closest('.fold, .fig, .card') || s, name = up.querySelector('figcaption, h3, summary b, h2');
+          if (el.matches('.bars li')) b = el.querySelector('.l');
+          if (el.matches('.pair li')) b = el;
+          if (head) {
+            box = el.tagName === 'H2' ? s : el.hasAttribute('data-title') ? el : el.closest('details, .fig, .card') || el.parentNode; title = el.getAttribute('data-title') || squash(el.textContent);
+            rest = el.tagName === 'H4' ? $all('li', el.parentNode).slice(0, 4).map(function (x) { return squash(x.textContent); }).join(' · ') : el.tagName === 'H2' ? squash(s.querySelector('.lead').firstChild.textContent) : box === el.parentNode && !el.hasAttribute('data-title') && !box.matches('.card, details, .fig') ? '' : $all('li, tbody tr', box).slice(0, 4).map(function (x) { return squash((x.querySelector('.l, b:not([hidden])') || x.cells && x.cells[0] || x).textContent); }).join(' · ');
+          } else if (el.matches('tr')) { title = squash(b.textContent); rest = [].slice.call(el.cells, 1).map(function (c) { return squash(c.textContent); }).join(' · '); }
+          else if (up.matches('.moment')) { title = squash(b.nextSibling.textContent); rest = b.textContent.replace(/: $/, '') + ' · ' + squash(el.lastElementChild.textContent); }
+          else { if (el.matches('.ways li')) b = el.querySelector('b'); title = squash(b.textContent); rest = b === el ? '' : squash(el.textContent).replace(title, '').replace(/Copy$/, '').trim(); }
+          if (el.matches('.note')) { (squash(el.textContent).match(/.+?[.](?= |$)/g) || [squash(el.textContent)]).forEach(function (line) { line = line.trim(); index.push({ step: s, el: el, title: line, rest: '', t: '', key: line.toLowerCase(), say: '', group: '', tag: s.querySelector('h2').textContent, name: up === s ? '' : squash(name.textContent) }); }); return; } // small print, a sentence at a time
+          if (el.matches('.ways li')) title = squash(el.querySelector('code').textContent) + ': ' + title;
+          index.push({ step: s, el: box, head: head, title: title, rest: rest, t: title.toLowerCase(), key: (title + (head && el.tagName !== 'H2' ? '' : ' ' + rest)).toLowerCase(), tag: s.querySelector('h2').textContent, name: head ? '' : squash(name.textContent), say: ((head && el.tagName !== 'H4' ? box : el).getAttribute('data-say') || '').toLowerCase(), group: head ? '' : (name.textContent + ' ' + (up.getAttribute('data-say') || '') + ' ' + (up.getAttribute('data-group') || '')).toLowerCase() });
+        }); });
+      }
+      function safe(w) { return w === 'mode' ? 'mode(?!l)' : w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+      function has(text, w) { return new RegExp((w.length < 5 && /^\w/.test(w) ? '(^|[^a-z])' : '') + safe(w)).test(text); }
+      function stem(w) { return w.length < 5 || !/^[a-z]+$/.test(w) ? w.replace(/^([a-z]{3})s$/, '$1') : w.replace(/([b-df-hj-np-tv-z])\1ing$/, '$1').replace(/(ing|ed|es|s|e)$/, ''); }
+      function ask(text) {
+        text = text.toLowerCase().replace(/(how|where) (do|can) (i|we|you) (sign|log) ?in\b/g, ' logging-in ').replace(/how much|how expensive/g, ' cost ').replace(/how long (.*)\btakes?\b/g, ' cost $1 ').replace(/how long( does| do| will| is)?(?= )/g, ' ').replace(/hand(ing)? over/g, ' handover ').replace(/start(ing)? (over|fresh|again)|new chat/g, ' clear ').replace(/go(ing)? live/g, ' ship ').replace(/[?!,“”"]/g, ' ');
+        var all = text.split(/\s+/).filter(function (w) { return w.length > 1; }), some = all.filter(function (w) { return SMALL.indexOf(' ' + w + ' ') < 0; });
+        return (some.length ? some : all).filter(function (w, i, l) { return l.indexOf(w) === i; }).map(function (w) { var r = stem(w), also = SAY[w] || SAY[r]; return also ? [r, also] : [r]; });
+      }
+      function rank(words, whole) {
+        var said = whole.replace(/[?!.,“”"]/g, ' ').split(/\s+/).filter(Boolean); while (said.length > 1 && SMALL.indexOf(' ' + said[0] + ' ') >= 0) said.shift(); while (said.length > 1 && SMALL.indexOf(' ' + said[said.length - 1] + ' ') >= 0) said.pop(); if (said.length > 1) whole = said.join(' ');
+        var price = words.some(function (alts) { return alts.indexOf('cost') >= 0; }), guard = words.some(function (alts) { return /^(guard|stop|block|refus|hook|push|commit)/.test(alts.join('|')) || alts.indexOf('guard') >= 0; });
+        return index.map(function (r, i) {
+          var score = 0, met = 0, sure = 0;
+          words.forEach(function (alts) {
+            var best = 0; if (alts.some(function (w, n) { return has(r.say, w) || has(r.t, w) || has(r.group, w) || (!n && has(r.key, w)); }) || (alts.indexOf('cost') >= 0 && /[$¢]/.test(r.title + r.rest))) sure++; // a line with a price in it answers for the price
+            alts.forEach(function (w, n) { best = Math.max(best, (has(r.say, w) ? 7 : has(r.t, w) ? 6 : has(r.key, w) ? 2 : has(r.group, w) ? 1 : 0) * (n ? .8 : 1)); });
+            score += best; if (best) met++;
+          });
+          if (met && r.head && !r.el.matches('.moment')) score += 3;
+          if (r.say.indexOf(whole) >= 0) score += 6;
+          if (r.t.indexOf(whole) >= 0) score += r.t.indexOf(whole) < 5 ? 6 : 4;
+          if (price && met > 1 && r.el.matches('#typical li, .stairs li')) score += 14;
+          if (!guard && r.el.closest('.moment') && !r.head) score -= 8;
+          if (price && words.length > 1 && !/cost|[$¢]/.test(r.say + r.t + r.group + r.rest)) score -= 20; // a question about a price is answered with a price
+          return { r: r, met: met, sure: sure / words.length, score: score + met * 4 + sure * 6, i: i };
+        }).filter(function (x) { return x.met; }).sort(function (a, b) { return b.score - a.score || a.i - b.i; });
+      }
+      function paint(to, text, words) {
+        var re = new RegExp('(' + words.map(function (w) { return safe(w) + '[a-z]*'; }).join('|') + ')', 'gi');
+        text.split(re).forEach(function (t, i) { if (i % 2) add('mark', '', t, to); else to.appendChild(document.createTextNode(t)); });
+      }
+      function near(a, b) { // one letter wrong, missing, extra or swapped
+        if (Math.abs(a.length - b.length) > 1) return false; var i = 0; while (i < a.length && a[i] === b[i]) i++;
+        var x = a.slice(i), y = b.slice(i); return x.slice(1) === y.slice(1) || x.slice(1) === y || x === y.slice(1) || (x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2));
+      }
+      // a word found nowhere is read as the word it is one letter from
+      function mend(words) {
+        var all = index.map(function (r) { return r.key + ' ' + r.say; }).join(' '), seen = {}; all.split(/[^a-z]+/).concat(Object.keys(SAY)).forEach(function (w) { if (w.length > 3) seen[w] = 1; });
+        return words.map(function (alts) { var w = alts[0]; if (w.length < 4 || alts[1] || has(all, w)) return alts; var hit = Object.keys(seen).filter(function (k) { return near(w, k); }).sort(function (a, b) { return b.length - a.length; })[0]; return hit ? ask(hit)[0] || alts : alts; });
+      }
+      function fill(t) { return t.replace(/\{(\w+)\}/g, function (all, k) {
+        return k === 'model' ? document.getElementById('nowmodel').textContent.replace('/model ', '') : k === 'effort' ? (document.querySelector('.stairs .ours b') || {}).textContent || 'high' : k === 'guards' ? $all('.moment li small').map(function (e) { return e.textContent.split(' · ')[0]; }).filter(function (n, i, l) { return l.indexOf(n) === i; }).length : $all('#skills tbody tr').length; }); }
+      // a row or a line of a figure is shown inside its whole table or figure, with its own value in the heading
+      function within(r) {
+        var el = r.el, b = el.querySelector('b'), up = !r.head && !el.closest('.moment') && el.closest('.tbl, .fig, .card'), t = r.title, v = !up || el.matches('.path li, .run li') ? '' : el.matches('tr') ? (el.cells.length > 2 || el.cells[1].textContent.length < 40 ? squash(el.cells[1].textContent) : '') : el.matches('.bars li') ? squash(b.textContent) : el.matches('.stairs li') ? squash(el.querySelector('span').textContent) : el.matches('.pair li') ? squash(el.parentNode.parentNode.querySelector('h4').textContent).toLowerCase() : '';
+        return { up: up, t: v ? t + ': ' + v : t };
+      }
+      // the best match is shown whole, so the question is answered here: the reply in a line, the command, and the table or chart behind it
+      function answer(r, say) {
+        var said1 = r.el.getAttribute('data-answer'), inn = within(r), block = r.head && r.el !== r.step ? r.el : inn.up, box = add('article', 'answer', '', found), t = say || (said1 && r.head ? fill(said1) : inn.t), cmd = r.head && r.el.getAttribute('data-cmd'), copyOf, a; box.tabIndex = -1;
+        t = t.charAt(0).toUpperCase() + t.slice(1); add('p', 'from', r.tag + (r.name && r.name !== r.tag ? ' · ' + r.name : said1 && r.head ? ' · ' + r.title : ''), box); add('h2', '', t, box);
+        if (r.el === r.step) cmd = r.el.querySelector('.cmd code').textContent;
+        if (cmd) { var p = add('p', 'cmd', '', box); add('code', '', fill(cmd), p); add('button', '', 'Copy', p).type = 'button'; }
+        if (block) {
+          if (inn.up) r.el.classList.add('asked'); copyOf = block.cloneNode(true); r.el.classList.remove('asked'); copyOf.removeAttribute('id'); $all('[id]', copyOf).forEach(function (e) { e.removeAttribute('id'); }); $all('[name]', copyOf).forEach(function (e) { e.setAttribute('name', 'answer'); });
+          var mine = innerWidth < 700 && copyOf.querySelector('tbody .asked, ul > .asked'); if (mine) mine.parentNode.insertBefore(mine, mine.parentNode.firstChild);
+          if (copyOf.matches('details')) { copyOf.open = true; copyOf.firstElementChild.remove(); } else $all('figcaption, h3', copyOf).slice(0, 1).forEach(function (e) { e.remove(); });
+          box.appendChild(copyOf);
+        } else if (r.el.querySelector('.why')) box.appendChild(r.el.querySelector('.why').cloneNode(true)).className = 'full'; else if (r.rest) add('p', 'full', r.rest, box);
+        if (r.el === r.step && r.el.querySelector('.rules')) box.appendChild(r.el.querySelector('.rules').cloneNode(true));
+        a = add('a', 'open', 'See it in ' + r.tag + ' →', box); a.href = '#' + r.step.id; a._row = r.el; said.textContent = t; return block || r.el;
+      }
+      function search() {
+        var line = q.value.trim(), words = ask(line), marks = [].concat.apply([], words); root.classList.toggle('searching', !!words.length); found.textContent = ''; if (!words.length) return;
+        if (!index) build(); words = mend(words); marks = [].concat.apply([], words);
+        var hits = rank(words, line.toLowerCase());
+        // a big answer only when the line has nearly every word asked for; otherwise say so and list the closest
+        var good = hits.length && (hits[0].sure > .7 || words.length < 2), price = !good && hits.length && words.some(function (w) { return w.indexOf('cost') >= 0; }) && index.filter(function (r) { return r.el.id === 'typical'; })[0];
+        // "which model for ..." and no row for that job: the everyday default, said plainly
+        var model = !good && !price && words.some(function (w) { return w[0] === 'model'; }) && index.filter(function (r) { return r.el.id === 'models'; })[0];
+        if (price || model) hits.unshift({ r: price || model });
+        found.classList.toggle('has', !!(good || price || model));
+        if (good || price || model) { // what the answer already shows is not listed again beside it
+          var shown = answer(hits.shift().r, price ? 'We have no price for that one. These we have measured.' : model && 'No row for that job. The everyday pick is ' + fill(model.el.getAttribute('data-answer')).replace(/^./, function (c) { return c.toUpperCase(); })); hits = hits.filter(function (x) { return !shown.contains(x.r.el) && (x.r.el === x.r.step || !x.r.el.contains(shown)); }); if (!hits.length) return;
+        }
+        var into = found.querySelector('.answer') ? add('div', 'also', '', found) : found;
+        if (into !== found) add('h2', '', 'Also mentioned in', into); else add('h2', '', (hits.length ? 'No clear answer to “' : 'Nothing matches “') + line + '”', found);
+        if (hits.length && into === found) { add('p', 'lead', 'These lines come closest.', found); said.textContent = 'No clear answer. ' + hits.length + ' lines come close.'; }
+        if (!hits.length) { add('p', 'lead', 'Try one plain word, or one of these.', found); found.appendChild(q.form.querySelector('.asks').cloneNode(true)); }
+        function list(some) { some.forEach(function (x) {
+          var r = x.r, a = add('a', '', '', into); a.href = '#' + r.step.id; a._row = r.el; add('em', '', r.step.querySelector('h2').textContent, a); paint(add('b', '', '', a), r.title, marks); if (r.rest) paint(add('span', '', '', a), r.rest, marks);
+        }); }
+        list(hits.slice(0, 6));
+        if (hits.length > 6) { var more = add('button', '', 'Show ' + (hits.length - 6) + ' more', into); more.type = 'button'; more.onclick = function () { more.remove(); list(hits.slice(6)); $all('a', into)[6].focus(); }; }
+        window.scrollTo(0, 0);
+      }
+      q.addEventListener('input', typed);
+      q.form.addEventListener('submit', function (e) { e.preventDefault(); var a = found.querySelector('.answer'); if (a && q.value) { a.focus({ preventScroll: true }); window.scrollTo(0, 0); } });
+      document.addEventListener('click', function (e) { var b = e.target.closest('.asks button'); if (!b) return; q.value = b.textContent; typed(); found.querySelector('.answer').focus({ preventScroll: true }); });
+      addEventListener('keydown', function (e) {
+        if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); q.focus(); }
+        else if (e.key === 'Escape' && q.value) { q.value = ''; typed(); }
+      });
+      show(location.hash.slice(1));
+    })();
   </script>
-  <footer>Rebuild the live tables: <code>python3 apps/Hub/tools/build_ai.py</code>. The hub's ship check fails while they are stale.</footer>
 </body>
 </html>

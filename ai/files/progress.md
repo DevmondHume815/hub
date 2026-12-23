@@ -1,6 +1,6 @@
 HEAD: <commit the handoff was written at>
 
-# Progress — overwrite at every handoff, under 50 lines
+# Progress — overwrite at every handoff, 6,000 characters at most
 
 ## Doing
 

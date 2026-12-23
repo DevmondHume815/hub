@@ -27,16 +27,56 @@ LEAKS = [r"\b(?:\d{1,3}\.){3}\d{1,3}\b", r"/Users/", r"server\.conf", r"deploy\.
          r"\b(?:gm-tools|champions-helper|portfolio-theme|health-helper|finance-helper|"
          r"kingdom-hearts-helper|controls-helper|wow-forever-helper|morrowind-quest-helper|"
          r"melee-helper|cyberpunk-helper|valheim-helper)\b"]
-# A header that names its origin instead of its job.
+# What each guard does, in words a reader who has never seen the script can use. A guard missing here
+# falls back to the first comment lines of its script.
 HOOK_SUMMARY = {
+    "app-scope.sh": "Keeps a session for one app from writing outside it.",
     "brief_guard.py": "Refuses a new research brief until the existing ones were checked.",
-    "session-context.sh": "In a deployable project, injects its handoff file and the ship, handoff and cleanup routine.",
-    "chrome-wake.sh": "When a Chrome tool finds no extension connected, wakes the extension and has Claude retry.",
+    "chrome-wake.sh": "Wakes the Chrome extension when it is not connected, and has Claude try again.",
+    "compact-restore.sh": "Puts back the working state that compaction drops.",
+    "dangerous-bash.sh": "Refuses destructive shell commands.",
+    "handoff-reminder.sh": "Reminds Claude to write the handover before finishing.",
+    "how-i-read-it.py": "After a longer message, asks Claude to list how it read it.",
+    "instructions-loaded.sh": "Records which instruction files Claude received.",
+    "no-cd-into-app.sh": "Refuses to move the whole session into one app's folder.",
+    "no-manual-ship.sh": "Refuses a commit or push made by hand.",
+    "no-shared-browser-for-agents.sh": "Keeps subagents out of the shared browser.",
+    "pgrep-self.py": "Catches a process search that would match itself.",
+    "piped-gate.py": "Refuses a commit, merge or push that trusts a piped command's result.",
+    "pocketbase-serve.py": "Stops a test database from opening its setup page on the owner's screen.",
+    "progress-cap.sh": "Speaks up when a handover file grows past its limit.",
+    "research_first.py": "Asks for a look-up before building starts.",
+    "session-cleanup.sh": "Clears up when the session ends.",
+    "session-context.sh": "Hands Claude the project's handover file and the shipping routine.",
+    "skill-drift.sh": "Warns when a skill no longer matches its source.",
+    "spend.py": "Keeps unattended runs from eating the weekly limit.",
+    "stop-work.py": "When the owner says stop, has Claude stop everything and prove it.",
+    "subagent-guard.sh": "Refuses a subagent started without a type.",
+    "task-claim.py": "Keeps two sessions off the same task.",
+    "use-the-tool.py": "Refuses a new script where one of our tools already does the job.",
+    "zsh-split.py": "Catches a shell variable that would be passed as one word.",
 }
-# A description that names the private repo.
+# When a guard runs, in the order a session meets them.
+MOMENTS = [("A session opens", ("SessionStart", "InstructionsLoaded")), ("You send a message", ("UserPromptSubmit",)),
+           ("Before a tool runs", ("PreToolUse",)), ("After a tool runs", ("PostToolUse", "PostToolUseFailure")),
+           ("Claude stops", ("Stop", "SubagentStop")), ("The session closes", ("SessionEnd",))]
+TOOL_WORDS = [("mcp__playwright", "the shared browser"), ("mcp__claude-in-chrome", "Chrome"), ("compact", "after compaction")]
+# Descriptions written for Claude, or that name the private repo, said for a reader.
 SKILL_SUMMARY = {
-    "deploy-check": "Audits one project's deploy pipeline: ship script, deploy script, excludes and server paths.",
-    "security-check": "Security audit of one hosted project: XSS, CSP headers, SRI, auth config, OWASP Top 10.",
+    "champ-build": "Builds, checks or improves a Pokémon Champions doubles team.",
+    "champ-learn": "Turns a Pokémon Champions guide into sourced notes for its app.",
+    "deploy-check": "Audits how one project goes live: its scripts, what they leave out, where they send it.",
+    "game-start": "Sets up a new game or a major game system: research, references and a self-check first.",
+    "new-game": "Adds a new game guide, from research and mockup to the finished page.",
+    "new-project": "Starts a project from the template, with its checks and guards in place.",
+    "persona-builder": "Picks the experts a job needs and how they should work together.",
+    "prompt-engineer": "Writes a prompt, or tunes our standing setup, by asking questions first.",
+    "reference-check": "Sets our version beside the original, runs the same jobs in both, lists the differences.",
+    "research": "Runs the whole research process, from what we know to a checked report.",
+    "security-check": "Audits one hosted project for the common web security faults.",
+    "ship-review": "Reviews a change before it goes live and answers approve or flag.",
+    "stop-work": "Stops everything the session started and proves it.",
+    "ui-check": "Opens anything a person will look at and walks its empty, loading, error and overfull states.",
 }
 
 
@@ -95,14 +135,14 @@ def gen_settings():
     plugins = ", ".join(k.split("@")[0] for k, v in (USER.get("enabledPlugins") or {}).items() if v)
     window = USER.get("autoCompactWindow")
     rows = [
-        ("Model", code(USER.get("model", "(default)")), "Set at session start; the model is part of the cache key."),
-        ("Effort", code(USER.get("effortLevel", "(default)")), "Main thread. Subagents set their own in frontmatter."),
-        ("Compaction window", code(f"{window:,} tokens") if window else "(default)",
-         "Auto-compacts about 33k tokens before this."),
-        ("Output style", code(USER.get("outputStyle", "(default)")), ""),
+        ("Model", code(USER.get("model", "(default)")), "Picked at the start of a session."),
+        ("Effort", code(USER.get("effortLevel", "(default)")), "For the main session. Each subagent sets its own."),
+        ("Compaction", code(f"{window:,} tokens") if window else "(default)",
+         "The conversation is summed up a little before it reaches this size."),
+        ("Output style", code(USER.get("outputStyle", "(default)")), "Claude explains its choices as it works."),
         ("Worktree base", code((USER.get("worktree") or {}).get("baseRef", "(default)")),
-         "<code>head</code>: worktrees carry unpushed commits."),
-        ("Plugins", esc(plugins or "none"), ""),
+         "A worktree starts from the last local commit."),
+        ("Plugins", esc(plugins or "none"), "Switched on for every session."),
     ]
     return table(["Setting", "Value", "Why"], rows)
 
@@ -148,17 +188,43 @@ def hook_summary(command):
     return name, summary(text[0].upper() + text[1:] if text else "")
 
 
+def tools(matcher):
+    """`Edit|Write|NotebookEdit` as words. A long list or `*` is every tool."""
+    if not matcher:
+        return ""
+    for key, words in TOOL_WORDS:
+        if matcher.startswith(key):
+            return words
+    names = [n for n in matcher.split("|") if n not in ("Task", "NotebookEdit")]
+    if matcher == "*" or len(names) > 5:
+        return "every tool"
+    return ", ".join({"Bash": "shell commands", "Edit": "edits", "Write": "new files", "Agent": "subagents"}.get(n, n) for n in names)
+
+
 def gen_hooks():
-    rows = []
-    for scope, cfg in (("global", USER), ("project", PROJECT)):
+    known = {e for _, events in MOMENTS for e in events}
+    found = {}
+    for cfg in (USER, PROJECT):
         for event, matchers in (cfg.get("hooks") or {}).items():
             for m in matchers:
                 for h in m.get("hooks", []):
                     name, does = hook_summary(h.get("command", ""))
-                    when = event + (f" <small>{esc(m['matcher'])}</small>" if m.get("matcher") else "")
-                    rows.append((when, code(name), esc(does), scope,
-                                 "blocks" if h.get("onFailure") == "block" else ""))
-    return table(["When", "Hook", "Does", "Scope", "If it breaks"], rows)
+                    row = (name, does, tools(m.get("matcher")), h.get("onFailure") == "block")
+                    rows = found.setdefault(event if event in known else "other", [])
+                    if row not in rows and not any(r[0] == name and name != "inline" and r[1] == does and r[2] == row[2] for r in rows):
+                        rows.append(row)
+    out = []
+    for label, events in MOMENTS + [("At other moments", ("other",))]:
+        rows = list(dict.fromkeys(r for e in events for r in found.get(e, [])))
+        if not rows:
+            continue
+        rows.sort(key=lambda r: not r[3])
+        dots = "".join('<i class="hard"></i>' if r[3] else "<i></i>" for r in rows)
+        items = "\n".join(f'<li{" class=" + chr(34) + "hard" + chr(34) if hard else ""}><b hidden>{esc(label)}: </b>{esc(does)}'
+                          f' <small>{esc(name)}{" · " + esc(on) if on else ""}</small></li>' for name, does, on, hard in rows)
+        out.append(f'<details class="moment" name="moment"><summary><b>{label}</b> <span class="dots" aria-hidden="true">{dots}</span> '
+                   f'<span class="n">{len(rows)}</span></summary>\n<ul>\n{items}\n</ul></details>')
+    return "\n".join(out)
 
 
 def gen_mcp():
@@ -191,7 +257,7 @@ GENERATORS = {"settings": gen_settings, "skills": gen_skills, "agents": gen_agen
 
 
 class Text(HTMLParser):
-    BLOCK = {"p", "li", "tr", "h1", "h2", "h3", "div", "pre", "section", "br"}
+    BLOCK = {"p", "li", "tr", "h1", "h2", "h3", "h4", "div", "pre", "section", "br", "summary", "figcaption", "small"}
 
     def __init__(self):
         super().__init__()
